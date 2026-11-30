@@ -1,3 +1,5 @@
 .bak/
 .claude/
 *.backup.html
+esp32_emg_stream/build/
+desktop.ini

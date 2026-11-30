@@ -1,12 +1,79 @@
-Bird calls in sounds-data.js are short excerpts (noise reduced, resampled to 24 kHz) of recordings from xeno-canto.org.
-Most are CC BY-NC-SA 4.0 (non-commercial, attribution, share alike); a few are CC BY 4.0. Keep this project non-commercial and keep this credit.
+Bird sounds in sounds-data.js are short excerpts (high-pass filtered, noise reduced, resampled to 24 kHz, level adjusted)
+of the recordings below. The excerpts keep each recording's licence (attribution, share alike). The mockingbird
+recording is also non-commercial, so keep this project non-commercial and keep this credit.
+Species are the ones shown in EE 250 Lecture 17 (slides 12-14).
 
-peregrine: XC1189353 by Michael John O Mahony (CC BY-NC-SA 4.0); XC1193400 by Louis Marsaud (CC BY-NC-SA 4.0)
-eagle: XC955584 by Valerie Heemstra (CC BY-NC-SA 4.0)
-hummingbird: XC758917 by Manuel Grosselet (CC BY-NC-SA 4.0)
-puffin: XC667982 by Irish Wildlife Sounds (CC BY-NC-SA 4.0)
-macaw: XC1005554 by Richard Borrmann (CC BY 4.0); XC1188202 by Alain Verneau (CC BY-NC-SA 4.0)
-owl: XC219348 by Petr Suvorov (CC BY-NC-SA 4.0); XC277682 by Patrik Åberg (CC BY-NC-SA 4.0); XC343145 by Tero Linjama (CC BY-NC-SA 4.0)
-raven: XC1185313 by Richard E. Webster (CC BY-NC-SA 4.0)
-swallow: XC1156317 by Andrew McCafferty (CC BY-NC-SA 4.0); XC1166650 by João Ferreira Tomás (CC BY-NC-SA 4.0)
-flamingo: XC737280 by Justin Watts (CC BY-SA 4.0); XC994738 by FREDERIC Lionel (CC BY-NC-SA 4.0)
+Common Yellowthroat:
+  - XC101611 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/101611 (licence as listed at https://commons.wikimedia.org/wiki/File:Geothlypis_trichas_-_Common_Yellowthroat_XC101611.mp3)
+  - XC105134 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/105134 (licence as listed at https://commons.wikimedia.org/wiki/File:Geothlypis_trichas_-_Common_Yellowthroat_XC105134.mp3)
+  - XC86759 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/86759 (licence as listed at https://commons.wikimedia.org/wiki/File:Geothlypis_trichas_-_Common_Yellowthroat_XC86759.mp3)
+
+House Wren:
+  - XC79974 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/79974 (licence as listed at https://commons.wikimedia.org/wiki/File:Troglodytes_aedon_-_House_Wren_XC79974.mp3)
+  - XC86753 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/86753 (licence as listed at https://commons.wikimedia.org/wiki/File:Troglodytes_aedon_-_House_Wren_XC86753.mp3)
+
+Tree Swallow:
+  - XC99549 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/99549 (licence as listed at https://commons.wikimedia.org/wiki/File:Tachycineta_bicolor_-_Tree_Swallow_XC99549.mp3)
+  - XC320475 by Jonathon Jongsma (CC BY-SA 4.0), https://xeno-canto.org/320475 (licence as listed at https://commons.wikimedia.org/wiki/File:Tachycineta_bicolor_-_Tree_Swallow_XC320475.mp3)
+  - XC134156 by Jonathon Jongsma (CC BY-SA 3.0), https://xeno-canto.org/134156 (licence as listed at https://commons.wikimedia.org/wiki/File:Tachycineta_bicolor_-_Tree_Swallow_XC134156.ogg)
+
+Northern Mockingbird:
+  - XC563125 Northern Mockingbird by Michael S. Taylor (CC BY-NC-SA 4.0 as marked), https://xeno-canto.org/563125
+
+From iNaturalist (excerpts, filtered and noise reduced; each keeps its licence: most are non-commercial):
+redtail:
+  - https://www.inaturalist.org/observations/69621795 (CC BY-NC) (c) Hugo Flores Hernández, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/263110452 (CC BY-NC) (c) lamiafaae, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/87725466 (CC BY-NC) (c) Debbie Johnson, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/220844875 (CC BY-NC) (c) Tom Minh Van, some rights reserved (CC BY-NC)
+housefinch:
+  - https://xeno-canto.org/124078 XC124078 by Jonathon Jongsma (CC BY-SA 3.0)
+  - https://xeno-canto.org/99546 XC99546 by Jonathon Jongsma (CC BY-SA 3.0)
+  - https://www.inaturalist.org/observations/77525916 (CC BY-NC) (c) rovaswani, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/204427377 (CC BY-NC) (c) kiannmurat, some rights reserved (CC BY-NC)
+phoebe:
+  - https://xeno-canto.org/109602 XC109602 by Jonathon Jongsma (CC BY-SA 3.0)
+  - https://xeno-canto.org/109603 XC109603 by Jonathon Jongsma (CC BY-SA 3.0)
+crow:
+  - https://www.inaturalist.org/observations/70808723 (CC BY) (c) Myles, some rights reserved (CC BY)
+  - https://www.inaturalist.org/observations/258399064 (CC BY-NC) (c) Chelsea Clifford, some rights reserved (CC BY-NC)
+raven:
+  - https://www.inaturalist.org/observations/102184456 (CC BY-NC) (c) mibirdwatcher60, some rights reserved (CC BY-NC)
+greategret:
+  - https://www.inaturalist.org/observations/94625382 (CC BY-NC) (c) Robert Rios Jr., some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/288163661 (CC BY-NC) (c) Bill Grantham, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/282460565 (CC BY-NC) (c) Sam Darmstadt, some rights reserved (CC BY-NC)
+snowyegret:
+  - https://www.inaturalist.org/observations/14141308 (CC0) no rights reserved
+  - https://www.inaturalist.org/observations/216457151 (CC BY-NC) (c) sea-kangaroo, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/83033208 (CC BY-NC) (c) Eddie Bartley, some rights reserved (CC BY-NC)
+scrubjay:
+  - https://www.inaturalist.org/observations/343309244 (CC BY-NC) (c) Jef-B, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/135402392 (CC BY-NC) (c) Eric Johnson, some rights reserved (CC BY-NC)
+yellowrumped:
+  - https://www.inaturalist.org/observations/13166024 (CC0) no rights reserved
+vermilion:
+  - https://www.inaturalist.org/observations/39597814 (CC BY-NC) (c) Biol. Karen Keer G., some rights reserved (CC BY-NC)
+songsparrow:
+  - https://www.inaturalist.org/observations/82914951 (CC BY-NC) (c) John Mark Lampley, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/126962838 (CC BY-NC) (c) rtietge, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/89056177 (CC BY-NC) (c) hyblake, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/356629787 (CC BY-NC) (c) R. Hoffman, some rights reserved (CC BY-NC)
+waxwing:
+  - https://www.inaturalist.org/observations/120442823 (CC BY-NC) (c) fluffyd, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/22423100 (CC BY-NC) (c) megnd, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/178892937 (CC BY-NC) (c) hb2000, some rights reserved (CC BY-NC)
+barnswallow:
+  - https://www.inaturalist.org/observations/231546995 (CC BY-NC) (c) elevine, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/178352519 (CC BY-NC) (c) Misha Zitser, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/110088750 (CC BY-NC) (c) jennydwenger, some rights reserved (CC BY-NC)
+cliffswallow:
+  - https://www.inaturalist.org/observations/178088981 (CC BY) (c) Whitney Brook Matson, some rights reserved (CC BY)
+  - https://www.inaturalist.org/observations/111242320 (CC0) no rights reserved
+roughwinged:
+  - https://www.inaturalist.org/observations/199747975 (CC BY-NC) (c) Ryan Durand, some rights reserved (CC BY-NC)
+  - https://www.inaturalist.org/observations/265548716 (CC BY) (c) Laura Mae, some rights reserved (CC BY)
+violetgreen:
+  - https://www.inaturalist.org/observations/216424331 (CC BY) (c) Tim Messick, some rights reserved (CC BY)
+condor:
+condor: synthesised imitation made for this project (no open recording found).

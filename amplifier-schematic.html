@@ -79,7 +79,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-wid
 
   <figure>
     <div class="scroll">
-    <svg viewBox="0 70 1480 630" role="img" aria-label="Schematic: calf electrodes through 10k resistors into an INA333 with gain 11, then a 20 Hz Sallen-Key high-pass, a 500 Hz Sallen-Key low-pass, a gain-of-101 non-inverting stage whose 1k gain resistor returns to VREF through 47 µF, and a 100 ohm resistor into ESP32-S3 GPIO1. A buffered 10k/10k divider makes the 1.65 V VREF used by the reference electrode and every stage.">
+    <svg viewBox="0 70 1480 630" role="img" aria-label="Schematic: calf electrodes through 10k resistors into an INA333 with gain 11, then a 20 Hz Sallen-Key high-pass, a 500 Hz Sallen-Key low-pass, a gain-of-101 non-inverting stage whose 1k gain resistor returns to VREF through 47 µF, and a 100 ohm resistor into ESP32-S3 GPIO4. A buffered 10k/10k divider makes the 1.65 V VREF used by the reference electrode and every stage.">
 
       <!-- ===== Stage frames ===== -->
       <rect class="fr" x="16"   y="80" width="354" height="390" rx="10"/>
@@ -254,7 +254,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-wid
       <rect class="p" x="1380" y="200" width="86" height="180" rx="6"/>
       <text class="t" x="1423" y="222" text-anchor="middle">ESP32-S3</text>
       <text class="t" x="1388" y="244">3V3</text>
-      <text class="t" x="1388" y="289">GPIO1</text>
+      <text class="t" x="1388" y="289">GPIO4</text>
       <text class="t" x="1388" y="344">GND</text>
       <path class="w" d="M1380 240 H1360"/>
       <text class="net" x="1356" y="236" text-anchor="end">to power</text>
@@ -354,7 +354,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-wid
   <section>
     <h2>Build and check</h2>
     <ul>
-      <li>With the electrodes unplugged, GPIO1 should sit at about 1.65 V (U1D pin 14 within a few mV of VREF). The raw reading is roughly 2,100–2,200; the exact number varies by chip, and the web app removes this DC level, so it doesn't need to be 2048.</li>
+      <li>With the electrodes unplugged, GPIO4 should sit at about 1.65 V (U1D pin 14 within a few mV of VREF). The raw reading is roughly 2,100–2,200; the exact number varies by chip, and the web app removes this DC level, so it doesn't need to be 2048.</li>
       <li>If pin 14 sits far from 1.65 V, check that Cg is in place between Rg and VREF.</li>
       <li>If the INA333 output (pin 6) is stuck near 0 V or 3.3 V, the electrode DC offset is saturating it. Check the electrode contact first, then raise RG to 22k (gain 5.5).</li>
       <li>If the standing signal looks small in the app, raise Rf to 220k (gain about 2,400). If strong contractions clip, lower it.</li>

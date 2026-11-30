@@ -1,12 +1,19 @@
 // ESP32-S3 EMG streamer
-// Samples one ADC pin at a fixed rate and streams raw 12-bit values
-// over USB serial, one number per line. Works with emg-posture/index.html.
+// Reads GPIO4 at a fixed rate and sends the raw 12-bit values over USB,
+// one number per line. Works with emg-posture/index.html.
 //
-// Arduino IDE: Board = "ESP32S3 Dev Module", USB CDC On Boot = Enabled
-// (if you use the native USB port). Baud is ignored on native USB, but
-// set the website to 921600 anyway.
+// Arduino IDE settings (native USB port):
+//   Board           = "ESP32S3 Dev Module"
+//   USB CDC On Boot = "Enabled"
+// Baud is ignored on native USB, but leave the website at 921600.
 
-const int      EMG_PIN   = 1;        // GPIO1 = ADC1_CH0. Use an ADC1 pin (GPIO1-10); ADC2 conflicts with WiFi.
+// Stop the build if the output would go to the other port and the web page would see nothing.
+// (If you really use the board's UART/COM connector instead, delete these three lines.)
+#if !ARDUINO_USB_CDC_ON_BOOT
+#error "Set Tools > USB CDC On Boot > Enabled, then upload again."
+#endif
+
+const int      EMG_PIN   = 4;        // GPIO4 = ADC1_CH3
 const uint32_t FS        = 2000;     // sample rate in Hz (must match "Sample rate" on the website)
 const uint32_t PERIOD_US = 1000000UL / FS;
 const int      BATCH     = 20;       // samples per Serial.write (fewer USB calls = steadier timing)
@@ -18,8 +25,9 @@ uint32_t nextUs;
 
 void setup() {
   Serial.begin(921600);
-  analogReadResolution(12);                 // 0..4095
-  analogSetPinAttenuation(EMG_PIN, ADC_11db); // ~0..3.1 V input range
+  analogReadResolution(12);                       // 0..4095
+  analogRead(EMG_PIN);                            // first read sets the pin up as an analog input...
+  analogSetPinAttenuation(EMG_PIN, ADC_11db);     // ...so its range can be set (~0..3.1 V)
   nextUs = micros();
 }
 

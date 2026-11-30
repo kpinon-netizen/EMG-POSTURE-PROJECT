@@ -9,36 +9,79 @@ const EMG=()=>window.EMG;
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 let T=null, loading=false, loadErr=null;
 
-/* ---------- real birds ---------- */
+/* ---------- real birds ----------
+   Every species named in text or picture labels on the EE 250 slides (lec = lecture), plus the California Condor shown
+   on Lecture 11's photos. The mockingbird's recording is the one from the Lecture 17 sonogram activity (XC563125). */
 // spd = cruise speed, acc = acceleration, hnd = handling, boost = extra speed per unit of flex, stam = stamina (bigger lasts longer)
+// sounds = what you hear on a tap (call) and on a hold (song), shown under the live sonogram
 const BIRDS=[
-  {id:'peregrine',name:'Peregrine Falcon',sci:'Falco peregrinus',fact:'The fastest animal on Earth. In a hunting dive it goes faster than 320 km/h.',spd:1.12,acc:0.9,hnd:0.85,boost:1.1,stam:0.9,
-    look:{size:1,body:'#5d6673',belly:'#efe6d6',head:'#2b3037',face:'#efe6d6',beak:'#f2c230',beakLen:0.22,beakR:0.07,beakDown:0.35,eye:'#111',ring:'#f2c230',
-      wing:'#535c68',tip:'#262b31',span:2.5,chord:0.42,wingShape:'pointed',tail:'wedge',tailCol:'#4a525d',flap:5}},
-  {id:'eagle',name:'Bald Eagle',sci:'Haliaeetus leucocephalus',fact:'Wingspan up to 2.3 m. It rides rising warm air for hours with hardly a flap.',spd:1.0,acc:0.8,hnd:0.8,boost:1.3,stam:1.05,
-    look:{size:1.3,body:'#3d2b1f',belly:'#3a281c',head:'#f6f5ef',headR:0.21,beak:'#f2b632',beakLen:0.3,beakR:0.085,beakDown:0.4,eye:'#e3c03a',
-      wing:'#3a291d',tip:'#1f150e',span:3.1,chord:0.55,wingShape:'broad',tail:'fan',tailCol:'#f6f5ef',flap:2.4}},
-  {id:'hummingbird',name:'Ruby-throated Hummingbird',sci:'Archilochus colubris',fact:'Beats its wings about 50 times a second and can even fly backwards.',spd:0.9,acc:1.35,hnd:1.35,boost:0.95,stam:1.3,
-    look:{size:0.62,body:'#2f9e5c',belly:'#dfe8dc',head:'#2f9e5c',throat:'#d3203b',beak:'#1b1b1b',beakLen:0.75,beakR:0.025,eye:'#111',metal:0.35,rough:0.3,
-      wing:'#4a5650',tip:'#2b3230',span:1.6,chord:0.3,wingShape:'pointed',tail:'fork',tailCol:'#24382c',flap:22}},
-  {id:'puffin',name:'Atlantic Puffin',sci:'Fratercula arctica',fact:'Flaps up to 400 times a minute and flies at around 80 km/h.',spd:0.97,acc:1.2,hnd:1.05,boost:1.0,stam:1.05,
-    look:{size:0.8,body:'#1d1d23',belly:'#f4f4f4',head:'#1d1d23',face:'#ececec',beak:'#f06a1f',beakLen:0.26,beakR:0.08,beakTall:true,eye:'#111',feet:'#f06a1f',
-      wing:'#1d1d23',tip:'#121216',span:1.8,chord:0.36,wingShape:'short',tail:'short',tailCol:'#1d1d23',flap:12}},
-  {id:'macaw',name:'Scarlet Macaw',sci:'Ara macao',fact:'A rainforest parrot that flies long distances every day between its roost and feeding trees.',spd:0.98,acc:1.0,hnd:1.0,boost:1.2,stam:1.15,
-    look:{size:1.05,body:'#d8262e',belly:'#d8262e',head:'#d8262e',face:'#f1ede6',beak:'#e9e2d0',beakLen:0.2,beakR:0.1,beakDown:0.6,eye:'#f3e9a8',
-      wing:'#d8262e',band:'#f5c518',tip:'#1f5fbf',span:2.3,chord:0.4,wingShape:'pointed',tail:'long',tailCol:'#d8262e',tailTip:'#1f5fbf',flap:5}},
-  {id:'owl',name:'Snowy Owl',sci:'Bubo scandiacus',fact:'One of the heaviest owls. Unlike most owls it hunts in daylight on the Arctic tundra.',spd:0.95,acc:0.95,hnd:1.0,boost:1.05,stam:1.1,tough:true,
-    look:{size:1.1,body:'#f7f7f4',belly:'#ffffff',head:'#f7f7f4',headR:0.27,owl:true,beak:'#2a2a2a',beakLen:0.1,beakR:0.05,beakDown:0.5,eye:'#f2c51d',flecks:'#2d2d33',len:0.85,wid:1.2,
-      wing:'#f2f2ee',tip:'#cfcfc8',span:2.4,chord:0.55,wingShape:'round',tail:'fan',tailCol:'#eeeeea',flap:3.2}},
-  {id:'raven',name:'Common Raven',sci:'Corvus corax',fact:'One of the smartest birds. Ravens do rolls and even fly upside down for fun.',spd:1.0,acc:1.05,hnd:1.2,boost:1.0,stam:1.0,quick:true,
-    look:{size:1.0,body:'#16171d',belly:'#1b1c23',head:'#16171d',beak:'#121215',beakLen:0.3,beakR:0.09,beakDown:0.15,eye:'#2a2a2a',rough:0.35,metal:0.25,
-      wing:'#18191f',tip:'#0e0f13',span:2.4,chord:0.48,wingShape:'broad',tail:'wedge',tailCol:'#16171d',flap:3.5}},
-  {id:'swallow',name:'Barn Swallow',sci:'Hirundo rustica',fact:'Catches insects in mid-air and migrates up to 10,000 km each year.',spd:1.02,acc:1.15,hnd:1.25,boost:0.95,stam:1.0,
-    look:{size:0.72,body:'#1d3f8f',belly:'#f1d8b6',head:'#1d3f8f',throat:'#b5502b',beak:'#1a1a1a',beakLen:0.1,beakR:0.05,eye:'#111',metal:0.25,rough:0.4,
-      wing:'#1c2f62',tip:'#11193a',span:2.0,chord:0.3,wingShape:'pointed',tail:'fork',tailCol:'#1c2f62',flap:7}},
-  {id:'flamingo',name:'American Flamingo',sci:'Phoenicopterus ruber',fact:'Flies with its long neck stretched out in front and its legs trailing behind.',spd:1.06,acc:0.85,hnd:0.85,boost:1.1,stam:1.2,
-    look:{size:1.15,body:'#f2788b',belly:'#f5909f',head:'#f2788b',neck:0.75,beak:'#f6d2d8',beakTip:'#1a1a1a',beakLen:0.28,beakR:0.06,beakDown:0.7,eye:'#f2d23a',legs:'#f06d84',
-      wing:'#f06d84',tip:'#141414',span:2.6,chord:0.38,wingShape:'pointed',tail:'short',tailCol:'#f2788b',flap:4}},
+  {id:'redtail',lec:'L3',name:'Red-tailed Hawk',sci:'Buteo jamaicensis',fact:'A large hawk that soars in wide circles. Its brick-red tail gives it its name.',spd:1.08,acc:0.82,hnd:0.82,boost:1.28,stam:1.15,
+    sounds:{song:'Its famous hoarse scream, falling in pitch',call:'A shorter, harsh call'},
+    look:{size:1.2,body:'#6b4a30',belly:'#efe3cc',breast:'#f1e6d2',streak:'#5a3a22',head:'#5f4029',beak:'#d9b64a',beakLen:0.2,beakR:0.075,beakDown:0.55,eye:'#4a2c14',feet:'#e0b83a',wing:'#684731',tip:'#2e2016',span:2.9,chord:0.55,wingShape:'broad',tail:'fan',tailCol:'#b5502b',flap:3}},
+  {id:'housefinch',lec:'L4',name:'House Finch',sci:'Haemorhous mexicanus',fact:'A common city finch. Males are red on the head and chest; their colour comes from what they eat.',spd:0.97,acc:1.15,hnd:1.15,boost:1.0,stam:1.05,quick:true,
+    sounds:{song:'Song: a long, jumbled warble',call:'Short chirps'},
+    look:{size:0.68,body:'#8a6f55',belly:'#d9ccb8',breast:'#c8453a',head:'#b8413a',streak:'#6b4f38',beak:'#8d7a66',beakLen:0.13,beakR:0.065,beakDown:0.25,eye:'#111',wing:'#735a45',tip:'#3f2f22',span:1.55,chord:0.38,wingShape:'pointed',tail:'notch',tailCol:'#5e4837',flap:13}},
+  {id:'mockingbird',lec:'L5, L17',name:'Northern Mockingbird',sci:'Mimus polyglottos',fact:'A famous mimic. It repeats each phrase several times before moving to the next, and many phrases copy other birds. A male can know hundreds. This is the recording from class.',spd:1.04,acc:1.0,hnd:1.05,boost:1.15,stam:1.1,
+    sounds:{song:'Song: one phrase repeated a few times, then a new one',call:'Call: a short, harsh note'},
+    look:{size:0.92,body:'#8a9096',belly:'#e6e3d8',breast:'#e6e3d8',head:'#848a91',face:'#c9ccce',eyeLine:'#3f434a',beak:'#26262a',beakLen:0.24,beakR:0.045,beakDown:0.18,eye:'#d9a521',
+      wing:'#585c64',band:'#f4f4f0',tip:'#2d3036',span:2.1,chord:0.42,wingShape:'round',tail:'long',tailCol:'#3a3d44',tailEdge:'#f4f4f0',flap:7}},
+  {id:'phoebe',lec:'L6',name:'Black Phoebe',sci:'Sayornis nigricans',fact:'A black and white flycatcher found near water. It wags its tail and darts out to catch insects.',spd:0.98,acc:1.22,hnd:1.22,boost:1.0,stam:1.0,
+    sounds:{song:'Song: thin, whistled phrases',call:'A sharp chip'},
+    look:{size:0.72,body:'#1b1c1f',belly:'#f2f2ee',head:'#16171a',crest:'#16171a',beak:'#101012',beakLen:0.18,beakR:0.038,beakDown:0.08,eye:'#0a0a0a',wing:'#222327',tip:'#111214',span:1.7,chord:0.4,wingShape:'round',tail:'wedge',tailCol:'#18191c',flap:11}},
+  {id:'crow',lec:'L7',name:'American Crow',sci:'Corvus brachyrhynchos',fact:'All black, clever and social. Smaller than a raven, with a fan-shaped tail.',spd:1.02,acc:1.0,hnd:1.08,boost:1.05,stam:1.1,quick:true,
+    sounds:{song:'Longer calls: caws and rattles',call:'A short caw'},
+    look:{size:1.0,body:'#121317',belly:'#17181d',head:'#121317',beak:'#0c0c0e',beakLen:0.28,beakR:0.075,beakDown:0.18,eye:'#26262a',rough:0.38,metal:0.22,wing:'#15161b',tip:'#0b0c0f',span:2.35,chord:0.48,wingShape:'broad',tail:'fan',tailCol:'#121317',flap:4}},
+  {id:'raven',lec:'L7',name:'Common Raven',sci:'Corvus corax',fact:'Bigger than a crow, with a heavier bill and a wedge-shaped tail. Ravens roll and play in the wind.',spd:1.04,acc:0.95,hnd:1.18,boost:1.08,stam:1.1,quick:true,
+    sounds:{song:'Longer calls: deep croaks',call:'A short croak'},
+    look:{size:1.12,body:'#16171d',belly:'#1b1c23',breast:'#1b1c23',head:'#16171d',beak:'#121215',beakLen:0.34,beakR:0.1,beakDown:0.2,eye:'#2a2a2a',rough:0.35,metal:0.28,wing:'#18191f',tip:'#0e0f13',span:2.6,chord:0.5,wingShape:'broad',tail:'wedge',tailCol:'#16171d',flap:3.4}},
+  {id:'greategret',lec:'L8',name:'Great Egret',sci:'Ardea alba',fact:'A tall white wader with a yellow bill and black legs. It flies with its neck folded and legs trailing.',spd:1.0,acc:0.82,hnd:0.84,boost:1.12,stam:1.25,
+    sounds:{song:'Longer sounds: deep, rough croaks',call:'A short croak'},
+    look:{size:1.18,body:'#f7f7f2',belly:'#ffffff',head:'#f7f7f2',headR:0.17,neck:0.62,beak:'#f0c22e',beakLen:0.46,beakR:0.045,beakDown:0.08,eye:'#e7c63a',legs:'#202022',wing:'#f4f4ee',tip:'#e4e4dc',span:2.8,chord:0.46,wingShape:'round',tail:'short',tailCol:'#f4f4ee',flap:2.6}},
+  {id:'snowyegret',lec:'L8',name:'Snowy Egret',sci:'Egretta thula',fact:'Smaller than the Great Egret, with a black bill, black legs and bright yellow feet.',spd:1.0,acc:0.95,hnd:0.98,boost:1.08,stam:1.18,
+    sounds:{song:'Longer sounds: raspy squawks',call:'A short squawk'},
+    look:{size:0.98,body:'#fbfbf7',belly:'#ffffff',head:'#fbfbf7',headR:0.17,crest:'#ffffff',neck:0.52,beak:'#17171a',beakLen:0.4,beakR:0.036,beakDown:0.06,eye:'#f2d23a',legs:'#1c1c1e',legFeet:'#f2c828',wing:'#f6f6f0',tip:'#e8e8e0',span:2.4,chord:0.42,wingShape:'round',tail:'short',tailCol:'#f6f6f0',flap:3.2}},
+  {id:'scrubjay',lec:'L9',name:'California Scrub-Jay',sci:'Aphelocoma californica',fact:'A blue and grey jay with no crest. It hides acorns and remembers where it put them.',spd:1.0,acc:1.08,hnd:1.14,boost:1.08,stam:1.05,tough:true,
+    sounds:{song:'Longer sounds: harsh, repeated calls',call:'A short, harsh call'},
+    look:{size:0.86,body:'#8d8a86',belly:'#cfccc4',breast:'#dcdad2',head:'#2f62ad',eyeLine:'#eef2f5',beak:'#17171a',beakLen:0.22,beakR:0.055,beakDown:0.2,eye:'#2b1c10',wing:'#2f62ad',tip:'#23487f',span:1.8,chord:0.42,wingShape:'round',tail:'long',tailCol:'#2f62ad',flap:7}},
+  {id:'condor',lec:'L11',name:'California Condor',sci:'Gymnogyps californianus',fact:'One of the largest flying birds in North America. It nearly vanished and is being brought back. It barely has a voice.',spd:1.1,acc:0.68,hnd:0.68,boost:1.35,stam:1.5,tough:true,
+    sounds:{song:'An imitation of its hisses and grunts (no recording found)',call:'An imitation of a grunt or hiss'},
+    look:{size:1.45,body:'#141416',belly:'#19191c',head:'#e08a5c',headR:0.18,ruff:'#101012',beak:'#e8d8c0',beakLen:0.24,beakR:0.07,beakDown:0.6,eye:'#8a1f14',wing:'#16161a',under:'#eeeeea',tip:'#08080a',span:3.5,chord:0.62,wingShape:'broad',tail:'fan',tailCol:'#141416',flap:1.8}},
+  {id:'yellowrumped',lec:'L13',name:'Yellow-rumped Warbler',sci:'Setophaga coronata',fact:'A grey, streaked warbler with bright yellow patches, including the one on its rump.',spd:0.96,acc:1.22,hnd:1.22,boost:0.98,stam:1.05,
+    sounds:{song:'Longer sounds: a loose, warbling trill',call:'A sharp chip'},
+    look:{size:0.66,body:'#687180',belly:'#e4e2da',breast:'#3b414c',head:'#687180',throat:'#f6d52a',eyeLine:'#eef0ee',streak:'#272b33',rump:'#f8d51f',beak:'#202024',beakLen:0.13,beakR:0.035,eye:'#111',wing:'#4d5462',band:'#e9ebe6',tip:'#2b2f38',span:1.55,chord:0.36,wingShape:'pointed',tail:'notch',tailCol:'#3a404b',flap:14}},
+  {id:'vermilion',lec:'L14',name:'Vermilion Flycatcher',sci:'Pyrocephalus obscurus',fact:'The male is brilliant red with a dark mask and back. It perches in the open and sallies out for insects.',spd:0.98,acc:1.25,hnd:1.25,boost:1.02,stam:1.0,quick:true,
+    sounds:{song:'Longer sounds: repeated, tinkling notes',call:'A sharp, high note'},
+    look:{size:0.68,body:'#33251f',belly:'#e02b1f',breast:'#ec3323',head:'#e92f20',throat:'#ec3323',crest:'#f03a26',mask:'#2a1c17',beak:'#151515',beakLen:0.15,beakR:0.04,eye:'#111',wing:'#35261f',tip:'#211814',span:1.65,chord:0.38,wingShape:'pointed',tail:'wedge',tailCol:'#2b1f1a',flap:12}},
+  {id:'songsparrow',lec:'L16',name:'Song Sparrow',sci:'Melospiza melodia',fact:'A streaky brown sparrow with a dark spot on its chest. Its song is a varied trill, and each male knows several.',spd:0.95,acc:1.18,hnd:1.18,boost:1.0,stam:1.12,tough:true,
+    sounds:{song:'Longer sounds: clear notes and trills',call:'A short chip'},
+    look:{size:0.68,body:'#8c6a48',belly:'#e6dccb',breast:'#e9e0d0',streak:'#4f3320',spot:'#3b2517',head:'#8a6443',face:'#b9ab95',eyeLine:'#e8dcc4',beak:'#5b4636',beakLen:0.13,beakR:0.052,eye:'#111',wing:'#7a5536',tip:'#432d1c',span:1.5,chord:0.4,wingShape:'round',tail:'long',tailCol:'#6e4c31',flap:13}},
+  {id:'yellowthroat',lec:'L17',name:'Common Yellowthroat',sci:'Geothlypis trichas',fact:'A small warbler of marshes and thick brush. The male wears a black mask and sings a rolling "wichety-wichety-wichety".',spd:0.96,acc:1.2,hnd:1.2,boost:1.0,stam:1.0,quick:true,
+    sounds:{song:'Song: a rolling "wichety-wichety-wichety"',call:'Call: a sharp, full "chuck"'},
+    look:{size:0.7,body:'#6f7134',belly:'#e8d56a',head:'#727430',throat:'#ffd81f',breast:'#ffd81f',mask:'#101012',maskEdge:'#e8ecee',beak:'#2a2522',beakLen:0.17,beakR:0.04,beakDown:0.12,eye:'#111',feet:'#b5846a',
+      wing:'#66682f',tip:'#3c3d1e',span:1.55,chord:0.38,wingShape:'round',tail:'wedge',tailCol:'#686a31',tailUp:0.12,flap:14}},
+  {id:'wren',lec:'L17',name:'House Wren',sci:'Troglodytes aedon',fact:'Tiny, brown and loud. Its bubbly song is full of trills, and it scolds intruders with a dry chatter. It often holds its tail cocked up.',spd:0.93,acc:1.35,hnd:1.3,boost:0.95,stam:1.15,tough:true,
+    sounds:{song:'Song: loud and bubbling, packed with trills',call:'Call: a dry scolding chatter'},
+    look:{size:0.66,body:'#8a5b37',belly:'#c8a883',breast:'#c8a883',head:'#7c5031',face:'#c3a07a',eyeLine:'#e3cfae',flecks:'#3f2716',beak:'#3a2b20',beakLen:0.26,beakR:0.033,beakDown:0.3,eye:'#111',feet:'#a07358',
+      wing:'#7a4f30',tip:'#4a2e1b',span:1.4,chord:0.4,wingShape:'round',tail:'barred',tailCol:'#6e4528',tailTip:'#3f2716',tailUp:0.75,flap:15}},
+  {id:'treeswallow',lec:'L17, L24',name:'Tree Swallow',sci:'Tachycineta bicolor',fact:'Glossy blue-green above and clean white below. It catches insects in mid-air, so it spends much of the day swooping and turning.',spd:1.14,acc:1.1,hnd:1.28,boost:1.2,stam:1.05,
+    sounds:{song:'Song: liquid chirps, a whine and a gurgle',call:'Call: short bright chips and twitters'},
+    look:{size:0.72,body:'#17628a',belly:'#f6f8f8',breast:'#f6f8f8',throat:'#f6f8f8',head:'#17658c',face:'#f6f8f8',beak:'#17191c',beakLen:0.1,beakR:0.048,eye:'#0d0d0f',metal:0.45,rough:0.34,
+      wing:'#1b4f6e',tip:'#10222f',span:2.15,chord:0.31,wingShape:'pointed',tail:'notch',tailCol:'#14405a',flap:7}},
+  {id:'waxwing',lec:'L23',name:'Cedar Waxwing',sci:'Bombycilla cedrorum',fact:'A sleek, crested bird with a black mask and a yellow tail tip. It travels in flocks and loves berries. Your slide describes a very high zee.',spd:1.04,acc:1.1,hnd:1.12,boost:1.05,stam:1.08,
+    sounds:{song:'Longer sounds: very high, thin notes',call:'A very high, thin zee'},
+    look:{size:0.75,body:'#a97c52',belly:'#e2cf78',breast:'#b9895b',head:'#b08258',crest:'#a97c52',mask:'#121214',maskEdge:'#f1efe8',beak:'#17171a',beakLen:0.12,beakR:0.048,eye:'#111',wing:'#6e7078',tip:'#3a3c43',wax:'#d8262e',span:1.75,chord:0.38,wingShape:'pointed',tail:'short',tailCol:'#6b6e76',tailTip:'#f4cf24',flap:10}},
+  {id:'barnswallow',lec:'L24',name:'Barn Swallow',sci:'Hirundo rustica',fact:'Steel-blue above, orange below, with a deeply forked tail. It often skims low over grass and water.',spd:1.12,acc:1.14,hnd:1.3,boost:1.12,stam:1.05,
+    sounds:{song:'Longer sounds: twittering',call:'Short twitters'},
+    look:{size:0.72,body:'#1d3f8f',belly:'#eac193',breast:'#e7b07c',head:'#1d3f8f',throat:'#a8452a',beak:'#1a1a1a',beakLen:0.1,beakR:0.05,eye:'#111',metal:0.3,rough:0.38,wing:'#1c2f62',tip:'#11193a',span:2.1,chord:0.3,wingShape:'pointed',tail:'fork',tailCol:'#1c2f62',flap:7}},
+  {id:'cliffswallow',lec:'L24',name:'Cliff Swallow',sci:'Petrochelidon pyrrhonota',fact:'Builds gourd-shaped mud nests in colonies under cliffs and bridges. It has a pale forehead and a buffy rump.',spd:1.1,acc:1.12,hnd:1.24,boost:1.12,stam:1.08,
+    sounds:{song:'Longer sounds: creaky chatter',call:'Short, rough notes'},
+    look:{size:0.72,body:'#26365a',belly:'#e8ddcc',breast:'#c9a98a',head:'#22325a',face:'#93402a',forehead:'#f1e6c8',throat:'#5a2418',rump:'#d88a4a',beak:'#17171a',beakLen:0.09,beakR:0.048,eye:'#111',metal:0.22,wing:'#2b3140',tip:'#171b25',span:2.05,chord:0.33,wingShape:'pointed',tail:'short',tailCol:'#222836',flap:7.5}},
+  {id:'roughwinged',lec:'L24',name:'Northern Rough-winged Swallow',sci:'Stelgidopteryx serripennis',fact:'A plain brown swallow with a dusky throat. Tiny hooks along its outer wing feathers give it its name.',spd:1.08,acc:1.1,hnd:1.22,boost:1.1,stam:1.05,
+    sounds:{song:'Longer sounds: rough, buzzy series',call:'A low, rough note'},
+    look:{size:0.72,body:'#7a6650',belly:'#ede8df',breast:'#bba98f',head:'#75614c',throat:'#bfae94',beak:'#26201b',beakLen:0.09,beakR:0.046,eye:'#111',wing:'#6a5844',tip:'#40342a',span:2.05,chord:0.32,wingShape:'pointed',tail:'notch',tailCol:'#5a4a3a',flap:7}},
+  {id:'violetgreen',lec:'L24',name:'Violet-green Swallow',sci:'Tachycineta thalassina',fact:'A western swallow, green above with a violet rump, with white reaching up around the eye.',spd:1.16,acc:1.14,hnd:1.28,boost:1.18,stam:1.0,
+    sounds:{song:'Longer sounds: quick twittering',call:'Short chips'},
+    look:{size:0.68,body:'#1f7a58',belly:'#f6f8f6',breast:'#f6f8f6',head:'#1e6e50',face:'#f6f8f6',throat:'#f6f8f6',eyeLine:'#f6f8f6',rump:'#5a3f94',beak:'#17191c',beakLen:0.09,beakR:0.046,eye:'#0d0d0f',metal:0.45,rough:0.34,wing:'#2c3f55',tip:'#141d29',span:2.1,chord:0.3,wingShape:'pointed',tail:'notch',tailCol:'#243a4a',flap:7.5}},
 ];
 const BD=Object.fromEntries(BIRDS.map(b=>[b.id,b]));
 
@@ -90,9 +133,11 @@ let c2=null; // scratch color
 const M=1200;         // track samples
 const TUBE=32;        // soft course radius (m)
 const GS=2.4;         // bird model scale
-/* On real-map cities the bird is drawn at its real wingspan (times a visibility factor), so buildings and houses tower over it: peregrine 1 m, eagle 2 m, hummingbird 14 cm... The factor is 2.2 at "Small". */
-const REAL_SPAN={peregrine:1.0,eagle:2.0,hummingbird:0.14,puffin:0.55,macaw:1.0,owl:1.5,raven:1.1,swallow:0.34,flamingo:1.5};
-function cityBirdScale(r){ const L=BD[r.c].look; return Math.max(0.55,(REAL_SPAN[r.c]||1)*citySize()/0.55*2.2)/L.span; }
+/* On real-map cities the bird is drawn at its real wingspan (times a visibility factor), so buildings and houses tower over it: mockingbird about 35 cm, House Wren about 15 cm... The factor is 2.2 at "Small". */
+// wingspans in metres (approximate)
+const REAL_SPAN={redtail:1.22,housefinch:0.23,mockingbird:0.35,phoebe:0.27,crow:0.95,raven:1.2,greategret:1.35,snowyegret:1.0,scrubjay:0.39,condor:2.8,
+  yellowrumped:0.22,vermilion:0.25,songsparrow:0.21,yellowthroat:0.17,wren:0.15,treeswallow:0.33,waxwing:0.3,barnswallow:0.32,cliffswallow:0.3,roughwinged:0.3,violetgreen:0.27};
+function cityBirdScale(r){ const L=BD[r.c].look; return Math.max(0.55,Math.min(1.4,REAL_SPAN[r.c]||1)*citySize()/0.55*2.2)/L.span; } // very big birds are capped so they don't fill the street
 function citySize(){ return clamp(+($('rBirdSize')?.value)||0.55,0.3,1.3); }
 const CITY_BIRD=0.55; // on the real-map cities the bird is smaller, so people, doors and benches look the right size next to it
 const HIT_R=1.8;      // bird collision radius
@@ -121,7 +166,7 @@ function makeNoise(seed){
 }
 
 /* ---------- state ---------- */
-const me={id:null,name:'',c:'peregrine',course:'coast',r:null};
+const me={id:null,name:'',c:'mockingbird',course:'coast',r:null};
 let W=null;                 // the built world (scene, track, terrain, obstacles)
 let R=null;                 // renderer + camera
 let racers=[];              // local sims: me + bots
@@ -139,7 +184,7 @@ function prefs(save){
     kb:$('rKeyBoost').checked,as:$('rAssist').checked,inv:$('rInvert').checked,q:$('rQuality').value,
     md:mode,ct:ctrl,es:$('rEyeSens').value,snd:$('rSound').checked,tp:$('rTapPhoto').checked})); }catch{} return; }
   let p={}; try{ p=JSON.parse(localStorage.getItem(k)||'{}'); }catch{}
-  me.id=typeof p.id==='string'&&/^[A-Z0-9]{6,12}$/.test(p.id)?p.id:EMG().randCode(10); me.c=BD[p.c]?p.c:'peregrine'; me.course=CO[p.k]?p.k:'coast';
+  me.id=typeof p.id==='string'&&/^[A-Z0-9]{6,12}$/.test(p.id)?p.id:EMG().randCode(10); me.c=BD[p.c]?p.c:'mockingbird'; me.course=CO[p.k]?p.k:'coast';
   $('rName').value=p.name||EMG().name()||''; $('rRoom').value=p.room||('RACE-'+EMG().randCode(6));
   if(p.laps) $('rLaps').value=p.laps; if(p.bots) $('rBots').value=p.bots;
   if(p.kb!=null) $('rKeyBoost').checked=!!p.kb; if(p.as!=null) $('rAssist').checked=!!p.as; if(p.inv!=null) $('rInvert').checked=!!p.inv;
@@ -151,9 +196,13 @@ function prefs(save){
 }
 
 /* ---------- loading three.js ---------- */
+// Map geometry and bird recordings (about 2.8 MB) load only when this tab is first opened, so the rest of the app starts without them.
+// A missing file is not fatal: city maps report it and bird calls fall back to the synthesised ones.
+const DATA_FILES=['usc-data.js','la-data.js','sounds-data.js'];
+function loadData(src){ return new Promise(res=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>{ s.remove(); res(); }; document.head.appendChild(s); }); }
 async function loadThree(){
   if(T||loading) return; loading=true; loadErr=null;
-  try{ T=await import(THREE_URL); c2=new T.Color(); setupRenderer(); buildWorld(me.course); renderPreviews(); }
+  try{ const [three]=await Promise.all([import(THREE_URL),...DATA_FILES.map(loadData)]); T=three; c2=new T.Color(); setupRenderer(); buildWorld(me.course); renderPreviews(); }
   catch(e){ loadErr='Could not load the 3D engine (Three.js). Check your internet connection, then reopen this tab. '+(e?.message||''); T=null; console.error(e); }
   loading=false;
 }
@@ -199,6 +248,8 @@ const TAILS={
   fork:[[-0.08,0],[0.08,0],[0.16,-0.75],[0.11,-0.77],[0,-0.3],[-0.11,-0.77],[-0.16,-0.75]],
   short:[[-0.1,0],[0.1,0],[0.13,-0.22],[-0.13,-0.22]],
   long:[[-0.08,0],[0.08,0],[0.06,-1.0],[0,-1.08],[-0.06,-1.0]],
+  notch:[[-0.09,0],[0.09,0],[0.17,-0.5],[0.12,-0.53],[0,-0.4],[-0.12,-0.53],[-0.17,-0.5]],
+  barred:[[-0.08,0],[0.08,0],[0.13,-0.42],[0.07,-0.5],[-0.07,-0.5],[-0.13,-0.42]],
 };
 
 /* ---------- procedural bird models ---------- */
@@ -208,6 +259,11 @@ function buildBird(B){
   const mBody=mat(L.body,o), mBelly=mat(L.belly,o), mHead=mat(L.head,o);
   body.add(ell(mBody,0.3*wid,0.28*wid,0.72*len,0,0,0));
   body.add(ell(mBelly,0.27*wid,0.24*wid,0.62*len,0,-0.07*wid,0.03));
+  if(L.streak){ const r=mulberry32(11), sm=mat(L.streak); for(let i=0;i<34;i++){ const x=(r()-0.5)*0.4*wid, z=(0.1+r()*0.52)*len, under=-Math.sqrt(Math.max(0,1-(x/(0.3*wid))**2-(z/(0.75*len))**2));
+    body.add(ell(sm,0.014,0.012,0.055,x*1.03,under*0.27*wid-0.045*wid,z)); } }
+  if(L.spot) body.add(ell(mat(L.spot),0.065,0.05,0.07,0,-0.3*wid,0.44*len));
+  if(L.rump) body.add(ell(mat(L.rump,o),0.19*wid,0.14*wid,0.2*len,0,0.17*wid,-0.42*len));
+  if(L.breast) body.add(ell(mat(L.breast,o),0.275*wid,0.255*wid,0.44*len,0,-0.1*wid,0.34*len)); // the chest and chin colour
   if(L.flecks){ const r=mulberry32(5), fm=mat(L.flecks); for(let i=0;i<26;i++){ const a=r()*Math.PI*2, z=(r()-0.5)*1.1*len, y=Math.sin(a)*0.25, x=Math.cos(a)*0.28*wid;
     if(y<-0.1) continue; body.add(ell(fm,0.035,0.02,0.05,x*1.04,y*1.04+0.03,z*0.6)); } }
   const neck=L.neck??0, hr=L.headR??0.2, hz=0.58*len+neck+(L.owl?-0.1:0), hy=L.owl?0.16:0.1+neck*0.15;
@@ -216,6 +272,17 @@ function buildBird(B){
   head.add(ell(mHead,hr,hr*0.95,hr*1.05,0,0,0));
   if(L.face) head.add(ell(mat(L.face,o),hr*0.82,hr*0.72,hr*0.7,0,-hr*0.12,hr*0.42));
   if(L.throat) head.add(ell(mat(L.throat,{r:0.3,m:0.35}),hr*0.72,hr*0.55,hr*0.75,0,-hr*0.58,hr*0.22));
+  if(L.mask){ // a band across the forehead and over both eyes, with a pale edge above it
+    const mm=mat(L.mask,{r:0.8});
+    head.add(ell(mm,hr*0.8,hr*0.34,hr*0.42,0,hr*0.2,hr*0.68));
+    for(const s of [-1,1]) head.add(ell(mm,hr*0.3,hr*0.46,hr*0.74,s*hr*0.74,hr*0.04,hr*0.3));
+    if(L.maskEdge){ const em=mat(L.maskEdge); head.add(ell(em,hr*0.76,hr*0.16,hr*0.38,0,hr*0.56,hr*0.5));
+      for(const s of [-1,1]) head.add(ell(em,hr*0.2,hr*0.14,hr*0.66,s*hr*0.72,hr*0.5,hr*0.18)); }
+  }
+  if(L.eyeLine){ const lm=mat(L.eyeLine); for(const s of [-1,1]) head.add(ell(lm,hr*0.12,hr*0.08,hr*0.62,s*hr*0.86,hr*0.28,hr*0.1)); }
+  if(L.crest){ const cm=mat(L.crest,o); const crest=ell(cm,hr*0.3,hr*0.62,hr*0.34,0,hr*0.86,-hr*0.28); crest.rotation.x=-0.75; head.add(crest); }
+  if(L.forehead) head.add(ell(mat(L.forehead),hr*0.55,hr*0.34,hr*0.4,0,hr*0.5,hr*0.66));
+  if(L.ruff) body.add(ell(mat(L.ruff),0.25*wid,0.24*wid,0.2*len,0,hy*0.4,0.5*len)); // the condor's collar
   const er=L.owl?hr*0.24:hr*0.17;
   for(const s of [-1,1]){
     const ex=L.owl?s*hr*0.4:s*hr*0.74, ez=L.owl?hr*0.86:hr*0.42, ey=hr*0.22;
@@ -233,8 +300,12 @@ function buildBird(B){
   const tsh=TAILS[L.tail]||TAILS.short, tc1=new T.Color(L.tailCol), tc2=new T.Color(L.tailTip||L.tailCol);
   const tail=new T.Mesh(shapeGeo(tsh,(x,z,c)=>c.copy(tc1).lerp(tc2,clamp(-z,0,1))),mat('#ffffff',{vc:true,side:true,r:L.rough??0.75}));
   tail.position.set(0,0.04,-0.55*len); tail.castShadow=true; body.add(tail);
+  if(L.tailEdge) for(const s of [-1,1]){ // white outer tail feathers
+    const edge=new T.Mesh(shapeGeo([[s*0.07,-0.1],[s*0.115,-0.1],[s*0.085,-0.99],[s*0.04,-1.02]]),mat(L.tailEdge,{side:true})); edge.position.y=0.006; tail.add(edge); }
+  if(L.tail==='barred') for(const z of [-0.18,-0.3,-0.42]){ const bar=new T.Mesh(shapeGeo([[-0.11,z],[0.11,z],[0.11,z-0.03],[-0.11,z-0.03]]),mat('#3a2414',{side:true})); bar.position.y=0.006; tail.add(bar); }
   // legs / feet
-  if(L.legs){ const lm=mat(L.legs); for(const s of [-1,1]){ const lg=new T.Mesh(new T.CylinderGeometry(0.022,0.022,1.3,6),lm); lg.rotation.x=Math.PI/2; lg.position.set(s*0.06,-0.16,-0.95); lg.castShadow=true; body.add(lg); } }
+  if(L.legs){ const lm=mat(L.legs); for(const s of [-1,1]){ const lg=new T.Mesh(new T.CylinderGeometry(0.022,0.022,1.3,6),lm); lg.rotation.x=Math.PI/2; lg.position.set(s*0.06,-0.16,-0.95); lg.castShadow=true; body.add(lg);
+    if(L.legFeet) body.add(ell(mat(L.legFeet),0.065,0.035,0.13,s*0.06,-0.16,-1.64)); } }
   if(L.feet){ const fm=mat(L.feet); for(const s of [-1,1]) body.add(ell(fm,0.06,0.03,0.11,s*0.09,-0.2,-0.42)); }
   // wings: inner + outer section, each with a joint so they can flap
   const half=(L.span??2.2)/2, ch=L.chord??0.4;
@@ -249,22 +320,28 @@ function buildBird(B){
     const inner=new T.Mesh(gIn,wm); inner.castShadow=true; pivot.add(inner);
     const elbow=new T.Group(); elbow.position.x=0.45*half; pivot.add(elbow);
     const outer=new T.Mesh(gOut,wm); outer.castShadow=true; elbow.add(outer);
+    if(L.under){ const um=mat(L.under,{side:true}); const patch=new T.Mesh(shapeGeo([[0.06,0.16*ch],[0.78*half,0.12*ch],[0.7*half,-0.08*ch],[0.08,-0.14*ch]]),um); patch.position.y=-0.012; pivot.add(patch); } // white under the condor's wing
+    if(L.wax) outer.add(ell(mat(L.wax),0.07,0.015,0.035,0.06*half,0.015,-0.4*ch)); // the waxwing's red wing tips
     wings.push({pivot,elbow,s});
   }
-  root.userData={wings,tail,body,flap:Math.min(L.flap,22),glide:L.flap<4,half,sc0:GS*(L.size??1)};
+  root.userData={wings,tail,body,tailUp:L.tailUp||0,flap:Math.min(L.flap,22),glide:L.flap<4,half,sc0:GS*(L.size??1)};
   root.scale.setScalar(GS*(L.size??1));
   return root;
 }
+/* Wingbeats a screen can show. A real warbler beats 15 or more times a second, which at 60 frames a second leaves under
+   4 pictures per beat and looks like stutter. Slow beats are left alone; fast ones are eased towards a limit of just
+   under 7 a second (at least 8 pictures per beat), keeping small birds visibly quicker than big ones. */
+const shownBeat=hz=>hz<=3?hz:3+3.8*Math.tanh((hz-3)/6);
 function animBird(m,t,effort,phaseOff=0,dt){
   const u=m.userData;
   u.eff=dt!=null&&u.eff!=null?u.eff+(effort-u.eff)*Math.min(1,dt*5):effort; // effort eases in and out
-  const e=clamp(u.eff,0,1), amp=u.glide?0.12+0.55*e:0.35+0.35*e, hz=u.flap*(0.6+0.6*e); u.hz=hz;
+  const e=clamp(u.eff,0,1), amp=u.glide?0.12+0.55*e:0.35+0.35*e, hz=shownBeat(u.flap*(0.6+0.6*e)); u.hz=hz;
   let ph; if(dt!=null){ u.acc=(u.acc||0)+dt*hz; ph=(u.acc+phaseOff)*Math.PI*2; } else ph=(t*hz+phaseOff)*Math.PI*2; // accumulated phase: a changing rate can't make the wings jump
   const a=amp*Math.sin(ph)+0.08, a2=amp*0.7*Math.sin(ph-0.9);
   const fo=u.fold||0, fa=a*(1-fo)+(-1.15)*fo, fa2=a2*(1-fo)+0.95*fo;
   for(const w of u.wings){ w.pivot.rotation.z=w.s*fa; w.elbow.rotation.z=fa2; }
-  u.body.position.y=-Math.sin(ph)*0.03*amp*(1-fo)+fo*Math.abs(Math.sin((u.walk||0)*2.6))*0.07;
-  u.tail.rotation.x=Math.sin(t*1.3+phaseOff)*0.05;
+  u.body.position.y=-Math.sin(ph)*0.014*amp*(1-fo)+fo*Math.abs(Math.sin((u.walk||0)*2.6))*0.07;
+  u.tail.rotation.x=(u.tailUp||0)*(1-0.5*fo)+Math.sin(t*1.3+phaseOff)*0.05; // wrens hold the tail up
 }
 
 /* ---------- world building ---------- */
@@ -709,13 +786,10 @@ function autoSteer(r,ahead,la=0,lb=0){
 function stepRacer(r,inp,dt){
   const B=BD[r.c], tr=W.tr;
   r.updraft=Math.max(0,r.updraft-dt); r.rocket=Math.max(0,r.rocket-dt); r.tumble=Math.max(0,r.tumble-dt); r.inv=Math.max(0,r.inv-dt);
-  // boost from flex, limited by stamina
+  // boost follows your flex directly
   const L=clamp(inp.flex||0,0,1); r.flex=L;
-  if(r.stam<=0.02) r.exhaust=true; else if(r.exhaust&&r.stam>0.35) r.exhaust=false;
-  const use=r.exhaust?0:L;
-  r.stam=clamp(r.stam-use*0.2/B.stam*dt+(use<0.12?0.17*B.stam:0.035)*dt,0,1);
-  r.boostVis+=(use-r.boostVis)*Math.min(1,dt*8);
-  let target=40*B.spd+34*B.boost*use+(r.updraft>0?16:0)+(r.rocket>0?24:0);
+  r.boostVis+=(L-r.boostVis)*Math.min(1,dt*8);
+  let target=48*B.spd+40*B.boost*L+(r.updraft>0?16:0)+(r.rocket>0?24:0);
   if(r.storm) target*=0.6; if(r.off) target*=0.7; if(r.tumble>0) target*=0.5;
   r.v=approach(r.v,target,(target>r.v?11*B.acc:22)*dt);
   // steering
@@ -723,9 +797,9 @@ function stepRacer(r,inp,dt){
   if(r.tumble>0){ turn*=0.2; pitch*=0.2; }
   const hnd=B.hnd*(1-0.22*r.boostVis);
   r.yaw=wrapA(r.yaw-turn*1.6*hnd*dt);
-  r.pitch=clamp(r.pitch+pitch*1.2*hnd*dt,-0.85,0.85);
-  if(inp.level) r.pitch*=1-Math.min(1,0.5*dt);
-  r.roll+=(turn*0.8-r.roll)*Math.min(1,dt*5); if(r.tumble>0) r.roll+=dt*14;
+  if(inp.aim!=null&&r.tumble<=0) r.pitch+=(inp.aim*0.7-r.pitch)*(1-Math.exp(-dt*3.4*hnd));
+  else { r.pitch=clamp(r.pitch+pitch*1.2*hnd*dt,-0.85,0.85); if(inp.level) r.pitch*=1-Math.min(1,0.5*dt); }
+  r.roll+=(turn*0.85-r.roll)*Math.min(1,dt*7); if(r.tumble>0) r.roll+=dt*14;
   const cp=Math.cos(r.pitch); r.fwd.set(Math.sin(r.yaw)*cp,Math.sin(r.pitch),Math.cos(r.yaw)*cp);
   r.pos.addScaledVector(r.fwd,r.v*dt);
   if(W.usc&&uscPush(r,r.pos.y-r.fwd.y*r.v*dt)) hit(r,'bld',null);
@@ -751,7 +825,7 @@ function stepRacer(r,inp,dt){
     for(const s of o.spheres) if(r.pos.distanceToSquared(s.p)<(s.r+HIT_R)**2){ hit(r,o,s.p); break; }
   }
   for(const ring of W.rings) if(ring!==r.lastRing&&r.pos.distanceToSquared(ring.p)<7.2*7.2){
-    r.lastRing=ring; r.updraft=1.7; r.stam=Math.min(1,r.stam+0.25); burst(ring.p,'#ffd24a',20,10);
+    r.lastRing=ring; r.updraft=1.7; burst(ring.p,'#ffd24a',20,10);
     if(r.isMe){ banner={t:'Updraft!',until:performance.now()+800,c:'#ffd24a'}; sfx('ring'); } }
   if(phase==='race'&&r.fin==null&&r.lap>laps){ r.fin=(performance.now()-raceT0)/1000; onFinish(r); }
 }
@@ -767,7 +841,7 @@ function botInput(r,t,leader){
     if(dd<rr){ if(dd<0.01){ dx=oa>0?-1:1; dy=0; dd=1; } la=oa+dx/dd*rr; lb=ob+dy/dd*rr; } }
   la=clamp(la,-TUBE*0.85,TUBE*0.85); lb=clamp(lb,-TUBE*0.6,TUBE*0.6);
   const st=autoSteer(r,ahead,la,lb);
-  let flex=r.stam>0.3?clamp(0.45+0.35*Math.sin(t*0.4+ai.seed),0,1)*ai.skill:0;
+  let flex=clamp(0.45+0.35*Math.sin(t*0.4+ai.seed),0,1)*ai.skill;
   if(leader&&leader!==r){ const gap=r.prog-leader.prog; if(gap>0.08) flex*=0.4; else if(gap<-0.12) flex=Math.min(1,flex+0.35); }
   return {turn:st.turn,pitch:st.pitch,flex};
 }
@@ -792,15 +866,17 @@ function myInput(dt,fx){
     kbTurn=approach(kbTurn,tt,dt*(tt?4.5:7)); kbPitch=approach(kbPitch,tp,dt*(tp?4:6)); turn=kbTurn; pitch=kbPitch;
   } else { kbTurn=0; kbPitch=0; }
   const gz=ctrl!=='kb'?gazeSteer():null; W.gz=gz; // keys win when both are used
+  const eyeTurn=spring(EYE.turn,gz?gz.turn:0,dt), eyeAim=spring(EYE.aim,gz?gz.pitch:0,dt);
+  let aim=null; // with eyes, where you look sets the angle you fly at: middle = level, higher = climb, lower = dive
   const hs=handActive()&&$('rHand').value==='both'?HandControl.steer():null;   // an open hand steers like a joystick (relative to the neutral spot)
   if(hs){ const f=v=>{ const a=Math.abs(v); return a<0.14?0:Math.sign(v)*clamp(((a-0.14)/0.86)**1.2,0,1); }; if(!turn) turn=f(hs.x); if(!pitch) pitch=-f(hs.y); }
-  else if(gz){ if(!turn) turn=gz.turn; if(!pitch) pitch=gz.pitch; }
+  else if(eyeSteering()){ if(!turn&&Math.abs(eyeTurn)>0.004) turn=eyeTurn; if(!pitch){ aim=eyeAim; pitch=Math.abs(eyeAim)>0.004?eyeAim:0; } }
   if(follow&&mode==='travel'){ const rm=followTarget(); if(!rm){ follow=null; friendSig=''; } else if(Math.abs(kbTurn)>0.3||Math.abs(kbPitch)>0.3){ follow=null; friendSig=''; banner={t:'Flying solo',until:performance.now()+1200,c:'#ffffff'}; } else { const fi=followInput(r,rm); return {turn:fi.turn,pitch:fi.pitch,flex:Math.max(fx.L,fi.flex),level:false}; } }
-  if(mode==='travel') return {turn,pitch,flex:fx.L,level:!pitch};
+  if(mode==='travel') return {turn,pitch,aim,flex:fx.L,level:!pitch};
   const assist=$('rAssist').checked||r.off;
   if(assist){ const a=autoSteer(r,26); if(!turn) turn=a.turn*0.85; else turn=clamp(turn+a.turn*0.2,-1,1); if(!pitch) pitch=a.pitch*0.85; }
   if(r.fin!=null){ const a=autoSteer(r,26); turn=a.turn; pitch=a.pitch; }
-  return {turn,pitch,flex:fx.L,level:!assist&&!pitch};
+  return {turn,pitch,aim:assist||r.fin!=null?null:aim,flex:fx.L,level:!assist&&!pitch};
 }
 
 /* ---------- networking ---------- */
@@ -841,7 +917,7 @@ function onMsg(topic,buf){
   }
   const id=topic.split('/').pop(); if(id===me.id) return;
   let rm=remotes.get(id);
-  const c=BD[m.c]?m.c:'peregrine', n=String(m.n||'?').slice(0,16);
+  const c=BD[m.c]?m.c:'mockingbird', n=String(m.n||'?').slice(0,16);
   let fresh=false; if(!rm){ rm={id}; remotes.set(id,rm); fresh=!joinSync; }
   Object.assign(rm,{n,c,x:clamp(num(m.x),-5000,5000),y:clamp(num(m.y),-200,1000),z:clamp(num(m.z),-5000,5000),yw:num(m.yw),pt:clamp(num(m.pt),-1.5,1.5),rl:num(m.rl),v:clamp(num(m.v),0,200),
     b:clamp(num(m.b),0,1),g:num(m.g),l:num(m.l)|0,f:m.f==null?null:clamp(num(m.f),0,3600),mt:String(m.m||''),k:CO[m.k]?m.k:null,md:m.md==='travel'?'travel':'race',recv:performance.now()});
@@ -935,7 +1011,7 @@ function standings(){
   if(!inRace||participants.includes(me.id)) list.push({id:me.id,n:me.name||'You',c:me.c,prog:me.r.prog,fin:me.r.fin,me:true});
   for(const r of racers) if(r.isBot) list.push({id:r.id,n:r.name,c:r.c,prog:r.prog,fin:r.fin,bot:true});
   for(const [id,rm] of remotes){ if(inRace&&!participants.includes(id)) continue; const f=finMsgs.get(id)?.time??(rm.mt===matchId?rm.f:null); list.push({id,n:rm.n,c:rm.c,prog:rm.g,fin:inRace?f:null}); }
-  if(inRace) for(const id of participants) if(!list.some(x=>x.id===id)){ const f=finMsgs.get(id); if(f) list.push({id,n:f.n,c:'peregrine',prog:laps+1,fin:f.time}); }
+  if(inRace) for(const id of participants) if(!list.some(x=>x.id===id)){ const f=finMsgs.get(id); if(f) list.push({id,n:f.n,c:'mockingbird',prog:laps+1,fin:f.time}); }
   list.sort((a,b)=>(a.fin!=null)!==(b.fin!=null)?(a.fin!=null?-1:1):a.fin!=null?a.fin-b.fin:b.prog-a.prog);
   return list;
 }
@@ -954,18 +1030,24 @@ function backToFree(){
 }
 
 /* ---------- control schemes: keyboard / eyes / flex ---------- */
-function gazeNow(){ const E=window.EyeControl; return E&&E.gaze?E.gaze():null; }
+function gazeNow(){ const E=window.EyeControl; return E?(E.steerGaze?E.steerGaze():E.gaze?E.gaze():null):null; }
 function eyeSteering(){ return ctrl!=='kb'&&EMG().activeTab()==='tabRace'&&!!window.EyeControl?.running?.()&&!menuOpen; }
 // Gaze relative to the centre of the 3D view: outside a small dead zone, looking left/right turns and looking up/down climbs/dives.
 function gazeSteer(){
   const g=gazeNow(); if(!g) return null;
   const rc=$('raceCanvas').getBoundingClientRect(); if(rc.width<10) return null;
-  const sens=clamp(+$('rEyeSens').value||1,0.4,2.5), r=g.r||18, dead=clamp(Math.max(0.14,r/(rc.width/2)*0.7),0.14,0.3); // a wider gaze region (less certain gaze) widens the dead zone
+  const sens=clamp(+$('rEyeSens').value||1,0.4,2.5), r=g.r||18, dead=clamp(r/(rc.width/2)*0.35,0.07,0.16); // a wider gaze region (less certain gaze) widens the dead zone
   const nx=clamp((g.x-(rc.left+rc.width/2))/(rc.width/2),-1.3,1.3), ny=clamp((g.y-(rc.top+rc.height*0.46))/(rc.height/2),-1.3,1.3);
-  const f=v=>{ const a=Math.abs(v); return a<dead?0:Math.sign(v)*clamp(((a-dead)/(1-dead))**1.25*sens,0,1); };
+  // gentle near the middle for fine control; a full turn is reached before your eyes get to the edge
+  const f=v=>{ const a=Math.abs(v); return a<dead?0:Math.sign(v)*clamp(Math.pow(clamp((a-dead)/(0.62-dead),0,1),1.3)*sens,0,1); };
   if(gazeInHot()) return {turn:0,pitch:0,sx:g.x-rc.left,sy:g.y-rc.top,dead,r,hot:true}; // looking at the Menu button doesn't steer
   return {turn:f(nx),pitch:-f(ny),sx:g.x-rc.left,sy:g.y-rc.top,dead,r};
 }
+
+/* Eye steering is eased with a critically damped spring: no overshoot, no jerks between camera frames, well under a
+   tenth of a second behind. If your face is lost or your eyes are away, the bird eases back to straight and level. */
+const EYE={turn:{x:0,v:0},aim:{x:0,v:0}};
+function spring(s,target,dt,w=28){ const d=s.x-target, k=(s.v+w*d)*dt, e=Math.exp(-w*dt); s.v=(s.v-w*k)*e; s.x=target+(d+k)*e; return s.x; }
 
 /* ---------- travel mode: places to discover ---------- */
 // where = placement rule (see WHERE). t = journal line shown when you find it.
@@ -1340,21 +1422,23 @@ function applyModeVis(){
 
 /* ---------- travel flight ---------- */
 function placeTravel(r){ placeAt(r,0,0,0); r.pos.y+=30; r.pitch=0; r.v=24; r.inv=1; r.trail.hist=[]; }
+const flightSpeed=()=>clamp(+($('rSpeed')?.value)||1,0.6,1.6); // travel mode only, so races stay fair
 function stepTravel(r,inp,dt){
   const B=BD[r.c], co=W.co;
   r.inv=Math.max(0,r.inv-dt); r.tumble=0; r.updraft=Math.max(0,r.updraft-dt); r.stam=1; r.exhaust=false; r.off=false; r.wrong=0;
   const py=r.pos.y;
   // how hard you flap (flex) sets the airspeed you work toward; diving trades height for speed, climbing costs speed
   const L=clamp(inp.flex||0,0,1); r.flex=L; r.boostVis+=(L-r.boostVis)*Math.min(1,dt*5);
-  const csp=W.co.usc?1.0:1, target=(15+48*L)*B.spd*csp;
-  r.v+=(target-r.v)*Math.min(1,dt*(target>r.v?0.9*B.acc:0.35));
-  r.v=clamp(r.v-Math.sin(r.pitch)*16*dt,9*csp,120);
+  const csp=flightSpeed(), target=(24+58*L)*B.spd*csp;
+  r.v+=(target-r.v)*Math.min(1,dt*(target>r.v?1.35*B.acc:0.4));
+  r.v=clamp(r.v-Math.sin(r.pitch)*(r.pitch<0?30:18)*dt,11*csp,150); // a dive really picks up speed
   const turn=clamp(inp.turn||0,-1,1), pitch=clamp(inp.pitch||0,-1,1), hnd=B.hnd;
-  r.yaw=wrapA(r.yaw-turn*1.25*hnd*dt);
-  r.pitch=clamp(r.pitch+pitch*1.0*hnd*dt,-0.9,0.75);
-  if(!pitch) r.pitch*=1-Math.min(1,0.9*dt);
+  // the turn starts the moment you ask for it, and the bank that follows carries it
+  r.roll+=(turn*0.82-r.roll)*Math.min(1,dt*9);
+  r.yaw=wrapA(r.yaw-(0.75*turn+0.25*clamp(r.roll/0.82,-1,1))*1.8*hnd*dt);
+  if(inp.aim!=null) r.pitch+=(clamp(inp.aim*0.72,-0.8,0.66)-r.pitch)*(1-Math.exp(-dt*3.2*hnd));
+  else { r.pitch=clamp(r.pitch+pitch*1.15*hnd*dt,-0.9,0.75); if(!pitch) r.pitch*=1-Math.min(1,0.9*dt); }
   if(r.v<14*csp&&r.pitch>-0.3) r.pitch-=0.35*dt; // too slow: the nose drops
-  r.roll+=(turn*0.7-r.roll)*Math.min(1,dt*3);
   const cp=Math.cos(r.pitch); r.fwd.set(Math.sin(r.yaw)*cp,Math.sin(r.pitch),Math.cos(r.yaw)*cp);
   r.pos.addScaledVector(r.fwd,r.v*dt);
   if(W.usc&&uscPush(r,py)&&r.isMe&&r.inv<=0) hurtMe('Bump! Buildings are solid');
@@ -1413,6 +1497,12 @@ function renderJournal(){
 
 /* ---------- photos ---------- */
 let photoReq=false, lastPhoto=0;
+const VIEW_NAMES=['Chase camera','Wide camera','Side camera',"Bird's-eye view"];
+function setView(n){
+  camMode=n; if($('rView')) $('rView').value=String(n);
+  try{ localStorage.setItem('emgPosture.birdView',String(n)); }catch{}
+  banner={t:VIEW_NAMES[n],until:performance.now()+900,c:'#ffffff'};
+}
 function takePhoto(){ const now=performance.now(); if(!W||now-lastPhoto<1500) return; lastPhoto=now; photoReq=true; }
 function savePhoto(){
   const src=$('raceCanvas'), c=document.createElement('canvas'); c.width=src.width; c.height=src.height;
@@ -1430,11 +1520,11 @@ function savePhoto(){
 const AU={ctx:null,master:null,conv:null,wet:null,L:null,pad:null,white:null,next:0,callAt:0,rem:0,course:null,gust:1,gustAt:0,lc:null,flapN:0};
 // reverb character per place: coast is open air, the canyon throws echoes off its walls, the fjord is huge and cold
 const SND={
-  coast: {rev:1.3,mix:0.14,echo:[],       birds:['songbird','gull'],surf:1,  rustle:1,   howl:0,   pad:0},
-  canyon:{rev:3.0,mix:0.38,echo:[0.42,0.95],birds:['raven','hawk'],  surf:0,  rustle:0.25,howl:1,   pad:0},
-  fjord: {rev:4.0,mix:0.42,echo:[0.7],     birds:['owl'],            surf:0.7,rustle:0.3, howl:0.55,pad:1},
-  usc:   {rev:1.0,mix:0.12,echo:[0.35],    birds:['songbird','raven'],surf:0,  rustle:1,   howl:0,   pad:0,city:1},
-  la:    {rev:1.6,mix:0.2, echo:[0.5,0.9], birds:['raven','songbird'],surf:0,  rustle:0.4, howl:0.15,pad:0,city:2}};
+  coast: {rev:1.3,mix:0.14,echo:[],       surf:1,  rustle:1,   howl:0,   pad:0},
+  canyon:{rev:3.0,mix:0.38,echo:[0.42,0.95],surf:0,  rustle:0.25,howl:1,   pad:0},
+  fjord: {rev:4.0,mix:0.42,echo:[0.7],     surf:0.7,rustle:0.3, howl:0.55,pad:1},
+  usc:   {rev:1.0,mix:0.12,echo:[0.35],    surf:0,  rustle:1,   howl:0,   pad:0,city:1},
+  la:    {rev:1.6,mix:0.2, echo:[0.5,0.9], surf:0,  rustle:0.4, howl:0.15,pad:0,city:2}};
 const soundOn=()=>!!AU.ctx&&$('rSound').checked&&EMG().activeTab()==='tabRace'&&!!W&&!!me.r;
 
 function noiseBuf(C,brown){ // 4 s of noise with a cross-faded seam so the loop never clicks
@@ -1505,11 +1595,13 @@ function syl(dst,t0,dur,curve,o={}){
   out.connect(g); g.connect(dst); osc.start(t0); osc.stop(t0+dur+0.05);
 }
 /* ---- bird voices ----
-   Each species has its own synthesised call, built from what field guides and recordings describe (Audubon, Cornell, Vassar, xeno-canto notes):
-   peregrine = harsh "kak-kak-kak" cackle (fundamental near 2 kHz) or a long "eechip" wail; bald eagle = weak, high, gull-like peal then a fast chitter;
-   hummingbird = squeaky "chee-dit" chips and a noisy "zeep" plus a wing hum; puffin = low purring growl, pig-like grunt, "chainsaw" amplitude flutter;
-   scarlet macaw = raucous "raaaak" screams; snowy owl = deep "hoo hoo" hoots or a rattling alarm; raven = deep gurgling croak that rises in pitch, hollow "wonk";
-   barn swallow = fast twitter with a grating rattle; flamingo = goose-like falling honks. Exact pitches are my approximations (only the falcon's ~2 kHz is documented). */
+   Real recordings (sounds-data.js, credits in sounds/CREDITS.txt) are cut into short CALLS and longer SONGS. Tap B for a call,
+   hold B for a song. What each species sounds like, from field guides (All About Birds, Audubon, Missouri Dept. of Conservation):
+   Northern Mockingbird = repeats each phrase several times, many of them imitations; harsh "chack" calls.
+   Common Yellowthroat = rolling "wichety-wichety-wichety" song; sharp, full "chuck" call.
+   House Wren = loud bubbling song full of trills; dry scolding chatter.
+   Tree Swallow = chirp, whine and gurgle song; bright chips and an alarm chatter.
+   The synthesised versions below are only a fallback until a recording has loaded; their pitches are approximations. */
 const WAVES={};
 function richWave(p){ const k=p.toFixed(2); if(WAVES[k]&&WAVES[k].c===AU.ctx) return WAVES[k].w; const n=26, re=new Float32Array(n), im=new Float32Array(n); for(let i=1;i<n;i++) im[i]=1/Math.pow(i,p); const w=AU.ctx.createPeriodicWave(re,im); WAVES[k]={w,c:AU.ctx}; return w; }
 function voice(dst,t0,dur,curve,o={}){
@@ -1525,43 +1617,17 @@ function voice(dst,t0,dur,curve,o={}){
   mix.connect(env); env.connect(dst); osc.start(t0); osc.stop(t0+dur+0.05);
 }
 const rr=(a,b)=>a+Math.random()*(b-a);
-const FLAPV={owl:0.3,hummingbird:0.15,swallow:0.5,puffin:0.9,macaw:1,eagle:1.3,flamingo:1.2,raven:1.1,peregrine:0.9};   // wingbeat loudness: owls fly silently, eagles thump
-const CALLV={peregrine:1.0,eagle:0.9,hummingbird:0.65,puffin:1.15,macaw:1.0,owl:1.15,raven:1.0,swallow:0.75,flamingo:1.05};   // loudness trim per species
+const FLAPV={mockingbird:0.75,yellowthroat:0.45,wren:0.42,treeswallow:0.5,redtail:1.2,crow:1.1,raven:1.2,greategret:1.0,snowyegret:0.9,condor:1.4,scrubjay:0.7};   // wingbeat loudness (others 1)
+const CALLV={mockingbird:1.0,yellowthroat:1.0,wren:0.95,treeswallow:1.0};      // loudness trim per species
 const CALLS={
-  songbird(d,t){ const n=3+Math.floor(Math.random()*5), base=rr(2600,4300); let x=0;
-    for(let i=0;i<n;i++){ const du=rr(0.05,0.12), up=Math.random()<0.5, f=base*rr(0.85,1.25); syl(d,t+x,du,[f,f*(up?1.4:0.68),f*(up?1.12:0.82)],{vib:[rr(20,38),rr(40,90)],vol:rr(0.6,1)}); x+=du+rr(0.03,0.09); } },
-  gull(d,t){ const n=3+Math.floor(Math.random()*2); for(let i=0;i<n;i++) syl(d,t+i*0.34,0.3,[1500-i*60,2400-i*80,1750-i*60,1150],{wave:'sawtooth',band:[1900,1.3],vib:[14,70],vol:0.55-i*0.06,att:0.03}); },
-  hawk(d,t){ for(let i=0;i<4;i++) syl(d,t+i*0.2,0.17,[3500-i*80,3000-i*80],{wave:'triangle',vib:[30,40],vol:0.7,att:0.02}); },
-  peregrine(d,t){
-    if(Math.random()<0.7){ const n=7+Math.floor(Math.random()*5), f0=rr(1900,2200), gap=rr(0.105,0.125); // "kak-kak-kak": about eight harsh notes a second
-      for(let i=0;i<n;i++){ const f=f0*(1-i*0.012); voice(d,t+i*gap,0.075,[f*1.18,f,f*0.88],{rich:0.7,vol:0.95,att:0.006,formants:[[2300,3,1],[4600,4,0.35]],noise:[3200,1.2,0.3]}); } }
-    else { voice(d,t,0.58,[2300,3200,3050,2400],{rich:0.9,vol:0.9,att:0.05,vib:[9,60],formants:[[2800,2.5,1],[5600,5,0.3]]}); voice(d,t+0.66,0.13,[3000,2300],{rich:0.8,vol:0.8,att:0.01}); } // the long "eechip" wail
-  },
-  eagle(d,t){ const f=rr(0.93,1.07); // weak, high, gull-like peal then a fast chitter
-    voice(d,t,0.36,[2900*f,4000*f,3350*f,2700*f],{wave:'triangle',vol:0.9,att:0.03,vib:[24,70],formants:[[3300,2.2,1],[6200,5,0.25]],noise:[4200,2,0.1]});
-    const n=5+Math.floor(Math.random()*4); for(let i=0;i<n;i++) voice(d,t+0.44+i*0.095,0.066,[3550*f-i*40,2900*f],{wave:'triangle',vol:0.78-i*0.04,att:0.008,formants:[[3200,2.5,1]]});
-    if(Math.random()<0.5) voice(d,t+1.35,0.3,[3100*f,3900*f,2900*f],{wave:'triangle',vol:0.7,att:0.03,vib:[22,60],formants:[[3300,2.2,1]]}); },
-  hummingbird(d,t){ const r=Math.random();
-    if(r<0.5){ for(let k=0;k<2;k++){ const o=t+k*0.46; voice(d,o,0.09,[5200,7600,6900],{vol:0.75,att:0.004,formants:[[6800,6,1]]}); voice(d,o+0.11,0.045,[7800,6000],{vol:0.65,att:0.003}); } } // squeaky "chee-dit"
-    else if(r<0.8){ const n=8+Math.floor(Math.random()*6); for(let i=0;i<n;i++) voice(d,t+i*0.055,0.04,[rr(5600,8200),rr(5200,8600)],{vol:0.6,att:0.003}); }
-    else voice(d,t,0.24,[6200,8800,7400],{vol:0.55,att:0.01,noise:[7500,2,1.3],formants:[[7500,4,1]]}); }, // noisy "zeep"
-  puffin(d,t){ const n=1+Math.floor(Math.random()*3), du=rr(0.55,0.9); // low purring growl, like a chainsaw revving in the burrow
-    for(let i=0;i<n;i++) voice(d,t+i*(du+0.14),du,[132,152,128,108],{rich:0.6,vol:1.0,att:0.07,hold:0.7,am:[rr(24,34),0.8],formants:[[300,2.5,1],[720,3,0.5]],noise:[420,1,0.2]}); },
-  macaw(d,t){ const n=2+Math.floor(Math.random()*2); // raucous "raaaak" screams
-    for(let i=0;i<n;i++) voice(d,t+i*rr(0.58,0.72),0.5,[820,1120,980,760],{rich:0.55,vol:1.0,att:0.025,hold:0.5,vib:[rr(14,22),50],formants:[[1500,1.6,1],[2900,2.5,0.7],[4300,3,0.35]],noise:[2500,0.8,0.5]});
-    if(Math.random()<0.5) voice(d,t+n*0.65,0.12,[1200,800],{rich:0.6,vol:0.8,att:0.008,formants:[[1600,2,1]]}); },
-  owl(d,t){
-    if(Math.random()<0.7){ for(const [o,du] of [[0,0.5],[0.8,0.32],[1.22,0.46]]) voice(d,t+o,du,[395,382,330],{rich:2.6,vol:1.0,att:0.1,hold:0.55,am:[5,0.12],formants:[[400,3,1],[800,4,0.25]]}); } // deep "hoo ... hoo-hoo"
-    else for(let i=0;i<6;i++) voice(d,t+i*0.085,0.06,[1350,900],{rich:0.8,vol:0.85,att:0.006,formants:[[1200,2.5,1]],noise:[2200,1,0.3]}); }, // rattling alarm
-  raven(d,t){ const n=2+Math.floor(Math.random()*2); // deep gurgling croak that rises in pitch
-    for(let i=0;i<n;i++){ const f=rr(0.9,1.1); voice(d,t+i*rr(0.55,0.75),0.44,[300*f,340*f,430*f,520*f],{rich:0.75,vol:1.0,att:0.03,hold:0.6,am:[rr(55,75),0.55],formants:[[900,2.2,1],[1700,3,0.5]],noise:[1200,1,0.25]}); }
-    if(Math.random()<0.35) voice(d,t+1.6,0.17,[340,300],{wave:'triangle',vol:0.9,att:0.01,formants:[[620,5,1]]}); }, // hollow "wonk"
-  swallow(d,t){ const n=14+Math.floor(Math.random()*8); let x=0; // fast twitter with a grating rattle
-    for(let i=0;i<n;i++){ const f=rr(3200,5400), du=rr(0.035,0.07); voice(d,t+x,du,[f,f*rr(0.75,1.35),f*rr(0.8,1.2)],{vol:0.75,att:0.004,formants:[[4200,1.2,1]]}); x+=du+rr(0.01,0.03);
-      if(i===Math.floor(n*0.6)){ voice(d,t+x,0.28,[900,800,900],{rich:0.7,vol:0.65,att:0.01,am:[42,0.9],formants:[[1400,2,1]],noise:[2000,1,0.2]}); x+=0.3; } } },
-  flamingo(d,t){ const n=2+Math.floor(Math.random()*3); // goose-like falling honks
-    for(let i=0;i<n;i++) voice(d,t+i*rr(0.3,0.38),0.27,[560,640,520,430],{rich:0.6,vol:1.0,att:0.03,hold:0.5,vib:[7,22],formants:[[900,4,1],[1800,3,0.5],[2700,4,0.25]],noise:[1500,1,0.15]}); }
+  mockingbird(d,t){ let x=0; for(let p=0;p<3;p++){ const f=rr(2200,4800), g=f*rr(0.7,1.4), du=rr(0.07,0.16);
+    for(let i=0;i<3;i++){ voice(d,t+x,du,[f,g,f*0.95],{wave:'triangle',vol:0.85,att:0.008}); x+=du+0.07; } x+=0.12; } },
+  yellowthroat(d,t){ for(let i=0;i<3;i++){ const o=t+i*0.36; voice(d,o,0.08,[5200,6800],{vol:0.8,att:0.008}); voice(d,o+0.1,0.1,[7200,4300],{vol:0.9,att:0.006}); voice(d,o+0.22,0.07,[4800,5400],{vol:0.7,att:0.006}); } },
+  wren(d,t){ let x=0; for(let i=0;i<22;i++){ const f=i<10?rr(3200,6500):4600+(i%2)*900, du=rr(0.03,0.06); voice(d,t+x,du,[f,f*rr(0.8,1.3)],{vol:0.8,att:0.004}); x+=du+rr(0.015,0.035); } },
+  treeswallow(d,t){ let x=0; for(let i=0;i<7;i++){ const f=rr(4000,6800), du=rr(0.05,0.1); voice(d,t+x,du,[f,f*1.25,f*0.8],{vol:0.75,att:0.006}); x+=du+rr(0.05,0.14); } }
 };
+// the other species stay quiet for the split second before their recording has loaded
+for(const B of BIRDS) if(!CALLS[B.id]) CALLS[B.id]=()=>{};
 function stopBirdSounds(){
   if(!AU.ctx) return; const C=AU.ctx, t=C.currentTime;
   for(const x of AU.live||[]) if(x.own){ try{ x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0,t,0.02); }catch{} setTimeout(()=>{ try{ x.g.disconnect(); x.out.disconnect(); x.sg.disconnect(); }catch{} },200); }
@@ -1574,7 +1640,7 @@ let _dist=null, _emoteAt=0;
 function distCurve(){ if(_dist) return _dist; const n=1024, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(x*4.5); } return (_dist=c); }
 function emote(kind,power=1){
   if(!AU.ctx||!me.r||!soundOn()) return; const now=performance.now(); if(now<_emoteAt) return; _emoteAt=now+(kind==='ouch'?500:900);
-  const C=AU.ctx, t=C.currentTime+0.01, c=me.c, small=c==='hummingbird'||c==='swallow';
+  const C=AU.ctx, t=C.currentTime+0.01, c=me.c, small=(REAL_SPAN[c]||0.3)<0.5; // small birds react higher-pitched
   const g=C.createGain(); g.gain.value=0; const sg=C.createGain(); sg.gain.value=0.35; g.connect(AU.master); g.connect(sg); sg.connect(AU.conv);
   (AU.live||(AU.live=[])).push({g,out:g,sg,own:true,until:now+4000});
   const R=REAL[c]; let dur=kind==='ouch'?0.5:1.5;
@@ -1594,31 +1660,113 @@ function emote(kind,power=1){
   if(kind==='roar') noiseBurst(500,0.5,0.05*power); else { noiseBurst(2600,0.12,0.07*power); tone(520,200,0.25,0.08*power,0,0.1); } // rushing air / a puff of feathers
   if(me.r) addRipple(0,true);
 }
-function hummingHum(t,now){ // a hummingbird's wings really do hum
-  if(AU.hum&&me.c!=='hummingbird') stopBirdSounds();
-  if(!AU.hum&&me.c==='hummingbird'){ const C=AU.ctx, o=C.createOscillator(), f=C.createBiquadFilter(), g=C.createGain(); o.type='sawtooth'; o.frequency.value=58; f.type='bandpass'; f.frequency.value=260; f.Q.value=1.2; g.gain.value=0; o.connect(f); f.connect(g); g.connect(AU.master); o.start(); AU.hum={o,g}; }
-  if(AU.hum){ const u=me.r?.model?.userData, e=u?clamp(u.eff||0,0,1):0; AU.hum.g.gain.setTargetAtTime(me.c==='hummingbird'?0.05+0.06*e:0,t,0.15); AU.hum.o.frequency.setTargetAtTime(52+22*e,t,0.2); } }
 function playCall(kind,vol,pan=0,send=0.3,own=false,opt={}){
   if(!AU.ctx||!CALLS[kind]) return;
   const C=AU.ctx, g=C.createGain(); g.gain.value=vol*(CALLV[kind]||1); let out=g;
   if(C.createStereoPanner){ const p=C.createStereoPanner(); p.pan.value=clamp(pan,-1,1); g.connect(p); out=p; }
   out.connect(AU.master); const sg=C.createGain(); sg.gain.value=send; out.connect(sg); sg.connect(AU.conv);
   (AU.live||(AU.live=[])).push({g,out,sg,own,until:performance.now()+6000}); // remembered so switching birds can silence your old bird's call
-  if(!playRealCall(kind,g,C.currentTime+0.02,opt)) CALLS[kind](g,C.currentTime+0.02);
+  const played=playRealCall(kind,g,C.currentTime+0.02,opt);
+  if(!played){ CALLS[kind](g,C.currentTime+0.02); if(own&&window.BIRD_SND?.[kind]) REAL_WANT={vol,opt,t:performance.now()}; }
+  if(own&&played) showSonogram(played);
 }
 /* Recorded calls (sounds-data.js: short xeno-canto excerpts, one clip per species). They are decoded on first use; until then, or if the file is missing, the synthesised calls above play. */
 const REAL={}, REAL_LAST={};
+let REAL_WANT=null; // a call asked for while your bird's recording was still loading
 function decodeReal(kind){
   const D=window.BIRD_SND&&window.BIRD_SND[kind]; if(!D||!AU.ctx||REAL[kind]!==undefined) return; REAL[kind]='loading';
   try{ const b=atob(D.ogg.slice(D.ogg.indexOf(',')+1)), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
-    AU.ctx.decodeAudioData(u.buffer).then(buf=>{ REAL[kind]={buf,segs:D.segs}; },()=>{ REAL[kind]=null; }); }catch{ REAL[kind]=null; }
+    AU.ctx.decodeAudioData(u.buffer).then(buf=>{ REAL[kind]={buf,segs:D.segs,kinds:D.kinds||[],synthetic:!!D.synthetic}; if(kind===me.c&&REAL_WANT){ const w=REAL_WANT; REAL_WANT=null; if(performance.now()-w.t<2500) callNow(w.vol,w.opt); } },()=>{ REAL[kind]=null; }); }catch{ REAL[kind]=null; }
 }
-function warmReal(){ decodeReal(me.c); let i=0; for(const k of Object.keys(window.BIRD_SND||{})) setTimeout(()=>decodeReal(k),400+(i++)*250); }
+function warmReal(){ decodeReal(me.c); } // only the bird you're flying; others load the first time they're heard
 function playRealCall(kind,g,t,opt){
   const R=REAL[kind]; if(!R||R==='loading'){ if(R===undefined) decodeReal(kind); return false; }
-  const segs=R.segs; let idx=[]; for(let i=0;i<segs.length;i++){ const d=segs[i][1]-segs[i][0]; if(opt&&opt.long?d>=1.0:d<=1.0) idx.push(i); } if(!idx.length) idx=segs.map((_,i)=>i); // tap = a short excerpt, hold = a long one
+  const segs=R.segs, wants=opt&&opt.long?['song','long']:['call','short'];
+  let idx=segs.map((_,i)=>i).filter(i=>wants.includes(R.kinds[i])); if(!idx.length) idx=segs.map((_,i)=>i); // tap = a call (or short sound), hold = a song (or longer one)
   let i=idx[Math.floor(Math.random()*idx.length)]; if(idx.length>1&&i===REAL_LAST[kind]) i=idx[(idx.indexOf(i)+1)%idx.length]; REAL_LAST[kind]=i;
-  const [a,b]=segs[i], src=AU.ctx.createBufferSource(); src.buffer=R.buf; src.playbackRate.value=(opt&&opt.rate)||(0.97+Math.random()*0.08); src.connect(g); src.start(t,a,b-a); return true;
+  const [a,b]=segs[i], src=AU.ctx.createBufferSource(), rate=(opt&&opt.rate)||(0.97+Math.random()*0.06); src.buffer=R.buf; src.playbackRate.value=rate; src.connect(g); src.start(t,a,b-a);
+  return {kind,i,a,b,rate,at:t,seconds:(b-a)/rate,type:R.kinds[i]||'song'};
+}
+
+/* ---------- the song box: Fourier transform of what your bird is singing ----------
+   The clip being played is cut into overlapping windows of N samples, each multiplied by a Hann window and put through
+   a fast Fourier transform (the quick way to compute the DFT from Lecture 17). Each result says how strong every
+   frequency is at that moment. Top chart: the spectrum right now. Bottom chart: all the spectra side by side (sonogram).
+   The transforms are worked out a few at a time as the sound plays, so nothing heavy happens while you fly. */
+const SONO={w:230,spec:34,h:58,N:1024,cur:null,until:0,cache:new Map()};
+const TWIDDLE=new Map(); // the turning factors are worked out once per size
+function fft(re,im){ // radix-2, in place; length must be a power of two
+  const n=re.length;
+  let tw=TWIDDLE.get(n);
+  if(!tw){ tw={c:new Float64Array(n/2),s:new Float64Array(n/2)}; for(let k=0;k<n/2;k++){ tw.c[k]=Math.cos(-2*Math.PI*k/n); tw.s[k]=Math.sin(-2*Math.PI*k/n); } TWIDDLE.set(n,tw); }
+  for(let i=1,j=0;i<n;i++){ let bit=n>>1; for(;j&bit;bit>>=1) j^=bit; j^=bit; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+  for(let len=2;len<=n;len<<=1){ const half=len>>1, step=n/len;
+    for(let i=0;i<n;i+=len){ for(let k=0;k<half;k++){ const a=i+k, b=a+half, wr=tw.c[k*step], wi=tw.s[k*step], xr=re[b]*wr-im[b]*wi, xi=re[b]*wi+im[b]*wr; re[b]=re[a]-xr; im[b]=im[a]-xi; re[a]+=xr; im[a]+=xi; } } }
+}
+const SONO_LO=200, SONO_HI=11000, BARS=58;
+/* Sets up the analysis of one clip. Columns are worked out only as they are needed (an.upTo(n)), a few per screen
+   update, so starting a song never makes the flight stutter. */
+function analyser(buf,a,b){
+  const N=SONO.N, sr=buf.sampleRate, data=buf.getChannelData(0), first=Math.floor(a*sr), len=Math.max(N,Math.floor((b-a)*sr));
+  const frames=Math.max(2,Math.min(SONO.w,Math.floor((len-N)/256)+1)), hop=(len-N)/(frames-1);
+  const hann=new Float32Array(N); for(let i=0;i<N;i++) hann[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  // 0 dB on the chart is what a pure tone as loud as the clip's loudest sample would give
+  let amp=1e-4; for(let i=first;i<first+len&&i<data.length;i+=3){ const x=Math.abs(data[i]); if(x>amp) amp=x; }
+  const top=20*Math.log10(amp*N/4)-4;
+  const edge=new Int32Array(BARS+1); for(let r=0;r<=BARS;r++) edge[r]=Math.min(N/2,Math.max(1,Math.floor((SONO_LO+(SONO_HI-SONO_LO)*r/BARS)*N/sr)));
+  const re=new Float64Array(N), im=new Float64Array(N);
+  const pic=document.createElement('canvas'); pic.width=frames; pic.height=BARS; const g=pic.getContext('2d'), col=g.createImageData(1,BARS);
+  const an={frames,top,pic,done:0,v:new Float32Array(frames*BARS),peakHz:new Float32Array(frames),level:new Float32Array(frames)};
+  an.upTo=(n,most=Infinity)=>{
+    for(let k=0;k<most&&an.done<Math.min(n,frames);k++){
+      const f=an.done++, s0=first+Math.floor(f*hop); for(let i=0;i<N;i++){ re[i]=(data[s0+i]||0)*hann[i]; im[i]=0; }
+      fft(re,im);
+      let best=0, bestBin=0;
+      for(let r=0;r<BARS;r++){ let m=0; for(let j=edge[r];j<Math.max(edge[r]+1,edge[r+1]);j++){ const pw=re[j]*re[j]+im[j]*im[j]; if(pw>m){ m=pw; if(pw>best){ best=pw; bestBin=j; } } }
+        const x=clamp((10*Math.log10(m+1e-12)-(top-48))/48,0,1); an.v[f*BARS+r]=x; // the loudest 48 dB
+        const o=(BARS-1-r)*4, c=x<0.08?[13,20,32]:[255*clamp(x*1.9-0.55,0,1),255*clamp(x*1.35-0.12,0,1),255*clamp(0.55*Math.sin(x*Math.PI)+x*x*0.6,0,1)];
+        col.data[o]=c[0]; col.data[o+1]=c[1]; col.data[o+2]=c[2]; col.data[o+3]=255; }
+      an.peakHz[f]=bestBin*sr/N; an.level[f]=10*Math.log10(best+1e-12); g.putImageData(col,f,0);
+    }
+    return an;
+  };
+  return an;
+}
+const analyse=(buf,a,b)=>analyser(buf,a,b).upTo(Infinity); // the whole clip at once (used by tests)
+function showSonogram(info){
+  const B=BD[info.kind], R=REAL[info.kind]; if(!B||!R||!R.buf) return;
+  const key=info.kind+':'+info.i; let an=SONO.cache.get(key);
+  if(!an){ an=analyser(R.buf,info.a,info.b); if(SONO.cache.size>24) SONO.cache.clear(); SONO.cache.set(key,an); }
+  const long=info.type==='song'||info.type==='long';
+  const word={song:'song',call:'call',long:'longer sound',short:'short sound',approximation:'imitation'}[R.synthetic?'approximation':info.type]||'sound';
+  SONO.cur={an,at:info.at,seconds:info.seconds,label:B.name,word,note:B.sounds?.[long?'song':'call']||''};
+  SONO.until=performance.now()+info.seconds*1000+2200;
+}
+function drawSonogram(g,Wv,Hv,now){
+  const c=SONO.cur; if(!c||now>SONO.until||!AU.ctx) return;
+  const an=c.an, done=clamp((AU.ctx.currentTime-c.at)/c.seconds,0,1);
+  an.upTo(Math.ceil(done*an.frames)+1,14); // a few new transforms each screen update, keeping pace with the sound
+  const f=Math.max(0,Math.min(an.done-1,Math.floor(done*an.frames)));
+  const w=SONO.w, fade=clamp((SONO.until-now)/500,0,1), x=Wv-w-22, y=MAP_SIZE+62; // right side, under the corner map, out of the way of the view
+  g.save(); g.globalAlpha=0.92*fade; g.textAlign='left';
+  panel(g,x-9,y-40,w+18,SONO.spec+SONO.h+100);
+  g.fillStyle='#fff'; g.font='700 12.5px "DM Sans",system-ui'; g.fillText(c.label,x,y-24,w);
+  g.font='600 11px "DM Sans",system-ui'; g.fillStyle='#9fe8c4'; g.fillText(c.word,x,y-10);
+  // 1) the Fourier transform right now: strength (height) of each frequency (left to right)
+  const base=y+13+SONO.spec, live=done<1&&an.level[f]>an.top-34;
+  g.fillStyle='#aab4c2'; g.font='600 9.5px "DM Sans",system-ui'; g.fillText('Fourier transform now',x,y+8);
+  g.textAlign='right'; g.fillStyle='#ffd980'; g.fillText(live?`peak ${(an.peakHz[f]/1000).toFixed(1)} kHz`:'',x+w,y+8); g.textAlign='left';
+  g.fillStyle='#0d1420'; g.fillRect(x,base-SONO.spec,w,SONO.spec);
+  g.fillStyle='#5fd0ff'; for(let r=0;r<BARS;r++){ const hh=(done<1?an.v[f*BARS+r]:0)*(SONO.spec-2); if(hh>0.5) g.fillRect(x+r*w/BARS,base-hh,w/BARS-1,hh); }
+  g.fillStyle='#aab4c2'; g.fillText('0.2 kHz',x,base+10); g.textAlign='right'; g.fillText('11 kHz',x+w,base+10); g.textAlign='center'; g.fillText('frequency →',x+w/2,base+10); g.textAlign='left';
+  // 2) every transform side by side: time across, frequency up
+  const sy=base+25;
+  g.fillText('Over time (sonogram)',x,sy-4);
+  g.fillStyle='#0d1420'; g.fillRect(x,sy,w,SONO.h);
+  const cols=Math.max(1,Math.min(an.done,Math.round(done*an.frames))); g.imageSmoothingEnabled=false; g.drawImage(an.pic,0,0,cols,BARS,x,sy,w*cols/an.frames,SONO.h);
+  if(done<1){ g.fillStyle='#ffd980'; g.fillRect(x+w*done,sy,1.5,SONO.h); }
+  g.fillStyle='#d7dde6'; g.font='500 11px "DM Sans",system-ui'; g.fillText(c.note,x,sy+SONO.h+15,w);
+  g.restore();
 }
 function audioTick(now){
   if(!AU.ctx) return;
@@ -1644,9 +1792,8 @@ function audioTick(now){
   if(now>AU.next){ const low=clamp(1-alt/280,0,1); AU.next=now+(mode==='travel'?2500:4500)+Math.random()*5000/(0.4+low);
     if(alt<280&&Math.random()<0.35) playCall(me.c,0.08+0.12*low,rr(-0.8,0.8),0.25+prof.mix); } // only ever your own bird's voice, never other species
   // your own bird calls now and then
-  if(now>AU.callAt){ AU.callAt=now+7000+Math.random()*8000; if(phase!=='countdown') callNow(0.55); }
+  if(now>AU.callAt){ AU.callAt=now+7000+Math.random()*8000; if(phase!=='countdown') callNow(0.55,{long:Math.random()<0.6}); } // mostly song
   { const hi=r.flex>0.7; if(hi&&!AU.wasHi&&now>(AU.surgeAt||0)&&phase!=='countdown'){ AU.surgeAt=now+3500; emote('roar',0.6+0.4*r.flex); } if(r.flex<0.4) AU.wasHi=false; else if(hi) AU.wasHi=true; } // surging forward makes your bird roar
-  hummingHum(t,now);
   // other birds: heard from the side they are on, quieter the further they are
   if(now>AU.rem){ AU.rem=now+3500+Math.random()*5000;
     const others=racers.filter(x=>!x.isMe).concat([...remotes.values()].map(x=>x.r).filter(Boolean));
@@ -1662,33 +1809,34 @@ function audioTick(now){
 }
 
 /* ---------- travel HUD ---------- */
+const MAP_SIZE=122, MAP_ALPHA=0.58; // the corner map stays readable but does not compete with the view
 function drawTravelHud(g,Wv,Hv,now,fx){
   const r=me.r, co=W.co, nf=W.lms.filter(l=>l.found).length;
   panel(g,14,14,250,58); g.fillStyle='#fff'; g.font='700 17px "DM Sans",system-ui'; g.fillText(co.name,26,38);
   g.font='500 13px "DM Sans",system-ui'; g.fillStyle='#cfd6e0'; g.fillText(`${nf} of ${W.lms.length} places found${remotes.size?` · ${remotes.size} friend${remotes.size===1?'':'s'} flying`:''}`,26,60);
-  // compass
-  const cw=440, cx=Wv/2; panel(g,cx-cw/2,12,cw,44,0.4);
-  const head=Math.atan2(r.fwd.x,-r.fwd.z), X=rel=>cx+rel/(Math.PI/2)*cw/2;
-  g.save(); g.beginPath(); g.rect(cx-cw/2,12,cw,44); g.clip();
-  g.textAlign='center';
+  // compass: no box, thin faded marks that dissolve toward both ends
+  const cw=340, cx=Wv/2;
+  const head=Math.atan2(r.fwd.x,-r.fwd.z), X=rel=>cx+rel/(Math.PI/2)*cw/2, edge=rel=>clamp((1-Math.abs(rel)/(Math.PI/2))*2.2,0,1);
+  g.save(); g.textAlign='center'; g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=3;
   for(let deg=0;deg<360;deg+=15){ const rel=wrapA(deg*Math.PI/180-head); if(Math.abs(rel)>Math.PI/2) continue; const x=X(rel);
-    const lab={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'}[deg];
-    g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=1; g.beginPath(); g.moveTo(x,14); g.lineTo(x,lab?22:18); g.stroke();
-    if(lab){ g.font=(deg%90?'600 11px':'800 14px')+' system-ui'; g.fillStyle=deg===0?'#ff8a8a':'#fff'; g.fillText(lab,x,36); } }
+    const lab={0:'N',45:'·',90:'E',135:'·',180:'S',225:'·',270:'W',315:'·'}[deg];
+    g.globalAlpha=0.72*edge(rel);
+    if(lab&&lab!=='·'){ g.font='600 11px "DM Sans",system-ui'; g.fillStyle=deg===0?'#ffb0b0':'#fff'; g.fillText(lab,x,25); }
+    else { g.fillStyle='#fff'; g.fillRect(x-0.5,18,1,lab?7:4); } }
   let next=null, nd=Infinity;
   for(const L of W.lms){ const dx=L.x-r.pos.x, dz=L.z-r.pos.z, d=Math.hypot(dx,dz), rel=wrapA(Math.atan2(dx,-dz)-head);
     if(!L.found&&d<nd){ nd=d; next={L,rel}; }
     if(Math.abs(rel)>Math.PI/2) continue; const x=X(rel);
-    g.fillStyle=L.found?'#b9f0cf':'#ffd24a'; g.beginPath(); g.moveTo(x,40); g.lineTo(x+5,46); g.lineTo(x,52); g.lineTo(x-5,46); g.fill(); }
-  if(MS&&!MS.done){ const s=MS.stops[MS.idx], rel=wrapA(Math.atan2(s.x-r.pos.x,-(s.z-r.pos.z))-head); g.fillStyle='#3ecf8e'; g.beginPath(); g.arc(X(clamp(rel,-Math.PI/2,Math.PI/2)),46,6,0,6.283); g.fill(); }
+    g.globalAlpha=0.8*edge(rel); g.fillStyle=L.found?'#b9f0cf':'#ffd980'; g.beginPath(); g.moveTo(x,30); g.lineTo(x+3,33); g.lineTo(x,36); g.lineTo(x-3,33); g.fill(); }
+  if(MS&&!MS.done){ const s=MS.stops[MS.idx], rel=wrapA(Math.atan2(s.x-r.pos.x,-(s.z-r.pos.z))-head); g.globalAlpha=0.9; g.fillStyle='#3ecf8e'; g.beginPath(); g.arc(X(clamp(rel,-Math.PI/2,Math.PI/2)),33,3.5,0,6.283); g.fill(); }
+  g.globalAlpha=0.6; g.fillStyle='#fff'; g.fillRect(cx-0.75,8,1.5,6);
+  if(next){ g.globalAlpha=0.72; g.font='500 11.5px "DM Sans",system-ui'; g.fillStyle='#fff';
+    const dist=nd>=1000?(nd/1000).toFixed(1)+' km':Math.round(nd)+' m', side=Math.abs(next.rel)<0.25?'↑':next.rel>0?'→':'←';
+    g.fillText(`${side}  new place ${dist}`,cx,52); }
   g.restore();
-  g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.moveTo(cx,10); g.lineTo(cx,24); g.stroke();
-  if(next){ g.font='600 13px "DM Sans",system-ui'; g.fillStyle='#ffd24a'; g.textAlign='center';
-    const dir=Math.abs(next.rel)<0.25?'ahead':next.rel>0?'to your right':'to your left';
-    g.fillText(`◆ Unexplored place ${nd>=1000?(nd/1000).toFixed(1)+' km':Math.round(nd)+' m'} ${dir}`,cx,74); }
   g.textAlign='left';
   if(window.HandControl?.running?.()) HandControl.drawPreview(g,14,82,156,117);
-  drawRipples(g,Wv,Hv,now); drawFriends(g,Wv,Hv,now); drawHearts(g,Wv,Hv,now);
+  drawRipples(g,Wv,Hv,now); drawSonogram(g,Wv,Hv,now); drawFriends(g,Wv,Hv,now); drawHearts(g,Wv,Hv,now);
   drawMissionHud(g,Wv,Hv,now);
   // speed + height
   panel(g,14,Hv-74,200,60); g.fillStyle='#fff'; g.font='800 30px "DM Sans",system-ui'; g.fillText(Math.round(r.v*3.6),26,Hv-36);
@@ -1704,7 +1852,7 @@ function drawTravelHud(g,Wv,Hv,now,fx){
   g.textAlign='right'; g.font='500 12px "DM Sans",system-ui'; g.fillStyle=fx.src==='none'?'#ff9a8a':'#aab4c2';
   g.fillText(fx.src!=='none'?`from ${fx.src}`:ctrl==='kb'?'Hold Space to flap':fx.trained?'Flex model ready: connect a signal':'No flex model: press F to calibrate here',mx+mw,my+8);
   g.textAlign='left'; g.fillStyle='#aab4c2'; g.fillText(ctrl==='kb'?'Space flaps · let go to glide':'Flex to flap harder · relax to glide',mx,my+42);
-  drawTravelMap(g,Wv-184,14,170);
+  g.save(); g.globalAlpha=MAP_ALPHA; drawTravelMap(g,Wv-MAP_SIZE-14,14,MAP_SIZE); g.restore();
   // messages
   g.textAlign='center';
   if(r.thermal){ g.font='700 18px "DM Sans",system-ui'; g.fillStyle='#ffe9a0'; g.fillText('Rising warm air: circle here to climb',Wv/2,Hv*0.24); }
@@ -1723,8 +1871,8 @@ function drawTravelHud(g,Wv,Hv,now,fx){
 }
 function drawTravelMap(g,x,y,s){
   const E=W.co.mapE||W.co.size*0.36, P=(px,pz)=>[x+s/2+px/E*(s/2-4),y+s/2+pz/E*(s/2-4)];
-  panel(g,x,y,s,s,0.4);
-  if(W.mapImg){ g.globalAlpha=0.85; g.drawImage(W.mapImg,x+4,y+4,s-8,s-8); g.globalAlpha=1; }
+  panel(g,x,y,s,s,0.22);
+  if(W.mapImg){ const a=g.globalAlpha; g.globalAlpha=a*0.85; g.drawImage(W.mapImg,x+4,y+4,s-8,s-8); g.globalAlpha=a; }
   for(const L of W.lms){ const [a,b]=P(L.x,L.z); g.fillStyle=L.found?'#b9f0cf':'#ffd24a'; g.strokeStyle='rgba(0,0,0,.6)'; g.lineWidth=1.5;
     g.beginPath(); g.moveTo(a,b-5); g.lineTo(a+5,b); g.lineTo(a,b+5); g.lineTo(a-5,b); g.closePath(); g.fill(); g.stroke(); }
   if(MS&&!MS.done){ const s=MS.stops[MS.idx], [a,b]=P(s.x,s.z); g.strokeStyle='#3ecf8e'; g.lineWidth=2.5; g.beginPath(); g.arc(a,b,7,0,6.283); g.stroke(); }
@@ -1732,18 +1880,50 @@ function drawTravelMap(g,x,y,s){
   const r=me.r, [a,b]=P(r.pos.x,r.pos.z); g.save(); g.translate(a,b); g.rotate(Math.atan2(r.fwd.z,r.fwd.x));
   g.fillStyle='#fff'; g.strokeStyle='#123'; g.lineWidth=1.5; g.beginPath(); g.moveTo(8,0); g.lineTo(-6,5); g.lineTo(-3,0); g.lineTo(-6,-5); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
+function recenterGaze(){
+  if(!window.EyeControl?.running?.()){ msg('Start eye tracking first.',true); return; }
+  banner={t:'Look at the middle of the game view…',until:performance.now()+1900,c:'#b9f0cf'};
+  setTimeout(()=>{ const rc=$('raceCanvas').getBoundingClientRect(); if(window.EyeControl?.recenter?.(rc.left+rc.width/2,rc.top+rc.height*0.46)) banner={t:'Gaze re-centred',until:performance.now()+1200,c:'#b9f0cf'}; },1900);
+}
+// why there is no gaze to draw yet, in words the player can act on
+function gazeWhy(){
+  const E=window.EyeControl;
+  if(!E?.running?.()) return 'Eye tracking is OFF. Press "Start eye tracking".';
+  if(E.calibrating?.()) return '';
+  if(E._state?.().lost) return "The camera can't see your face. Face it and add light in front of you.";
+  return 'Camera is on, but there is no gaze yet. Press "Calibrate eyes".';
+}
+// A faint guide for eye steering: a small soft dot where you are looking and, only while you steer, a short stroke beside the
+// middle pointing the way. It is meant to be felt more than looked at: anything bright here pulls your eyes, and your eyes steer.
 function drawGaze(g,w,h){
-  if(ctrl==='kb') return;
-  const gz=W.gz;
-  if(!gz){ if(ctrl==='eyes'&&!window.EyeControl?.running?.()){ g.font='500 12px "DM Sans",system-ui'; g.fillStyle='rgba(255,255,255,.75)'; g.textAlign='center';
-    g.fillText('Eye steering is off: press Start eye tracking (calibrate first on the Eye control tab)',w/2,h-100); g.textAlign='left'; } return; }
-  const cx=w/2, cy=h*0.46;
-  g.strokeStyle='rgba(255,255,255,.22)'; g.lineWidth=1.5; g.setLineDash([4,5]); g.beginPath(); g.ellipse(cx,cy,gz.dead*w/2,gz.dead*h/2,0,0,Math.PI*2); g.stroke(); g.setLineDash([]);
-  const act=gz.turn||gz.pitch;
-  if(act){ g.strokeStyle='rgba(159,220,255,.5)'; g.beginPath(); g.moveTo(cx,cy); g.lineTo(gz.sx,gz.sy); g.stroke(); }
-  const rr=gz.r||18, gd=g.createRadialGradient(gz.sx,gz.sy,0,gz.sx,gz.sy,rr); gd.addColorStop(0,act?'rgba(185,240,207,.30)':'rgba(255,255,255,.22)'); gd.addColorStop(1,act?'rgba(185,240,207,.05)':'rgba(255,255,255,.04)'); g.fillStyle=gd; g.beginPath(); g.arc(gz.sx,gz.sy,rr,0,Math.PI*2); g.fill(); // the gaze is a region, not a point
-  g.strokeStyle=act?'#b9f0cf':'rgba(255,255,255,.8)'; g.lineWidth=2; g.beginPath(); g.arc(gz.sx,gz.sy,rr,0,Math.PI*2); g.stroke();
-  g.fillStyle=act?'#b9f0cf':'#fff'; g.beginPath(); g.arc(gz.sx,gz.sy,2.5,0,Math.PI*2); g.fill();
+  if(!$('rGazeDot').checked) return;
+  const p=gazeNow(), rc=$('raceCanvas').getBoundingClientRect();
+  g.save(); g.setLineDash([]);
+  if(!p||rc.width<10){
+    const why=ctrl==='kb'&&!window.EyeControl?.running?.()?'':gazeWhy();
+    if(why){ g.font='600 12.5px "DM Sans",system-ui'; g.textAlign='center'; const tw=g.measureText(why).width+24, y=h*0.2;
+      g.fillStyle='rgba(8,12,18,.42)'; g.beginPath(); g.roundRect(w/2-tw/2,y-17,tw,26,13); g.fill(); g.fillStyle='rgba(255,255,255,.9)'; g.fillText(why,w/2,y); }
+    g.restore(); return;
+  }
+  const cx=w/2, cy=h*0.46, x=clamp(p.x-rc.left,10,w-10), y=clamp(p.y-rc.top,10,h-10);
+  const gz=ctrl!=='kb'?W.gz:null, power=gz?clamp(Math.hypot(gz.turn,gz.pitch),0,1):0;
+  // the middle: a tiny mark that fades away while you steer
+  g.fillStyle=`rgba(255,255,255,${0.4-0.25*power})`; g.beginPath(); g.arc(cx,cy,2,0,Math.PI*2); g.fill();
+  // where you are looking: a soft glow with a thin ring
+  const gd=g.createRadialGradient(x,y,0,x,y,16); gd.addColorStop(0,'rgba(255,255,255,.26)'); gd.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gd; g.beginPath(); g.arc(x,y,16,0,Math.PI*2); g.fill();
+  g.lineWidth=1.25; g.strokeStyle='rgba(255,255,255,.42)'; g.beginPath(); g.arc(x,y,7,0,Math.PI*2); g.stroke();
+  // while steering: a short stroke that grows and brightens with how hard you are turning
+  if(power>0.02){
+    const ang=Math.atan2(y-cy,x-cx), far=Math.hypot(x-cx,y-cy), a=14, b=Math.max(a+4,Math.min(far-14,a+12+34*power));
+    if(far>34){ const c=Math.cos(ang), s=Math.sin(ang), tx=cx+c*b, ty=cy+s*b;
+      g.lineCap='round'; g.lineJoin='round';
+      for(const [width,color] of [[3.5,`rgba(0,0,0,${0.08+0.1*power})`],[1.6,`rgba(255,255,255,${0.3+0.35*power})`]]){
+        g.lineWidth=width; g.strokeStyle=color; g.beginPath(); g.moveTo(cx+c*a,cy+s*a); g.lineTo(tx,ty);
+        for(const side of [-0.6,0.6]){ g.moveTo(tx,ty); g.lineTo(tx-7*Math.cos(ang+side),ty-7*Math.sin(ang+side)); }
+        g.stroke(); } }
+  }
+  g.restore();
 }
 
 function setMode(m,force){
@@ -1771,7 +1951,7 @@ function update(dt,now){
   if(W.usc){ updateUsc(dt,t); updateMission(dt,now); } else updateNature(dt,t);
   updateEnv(dt); updateRain(dt); updateTogether(now);
   updateFsUi(dt,now);
-  if(keys.b&&callHoldAt&&now-callHoldAt>450&&now-callHoldLast>1400){ callHoldLast=now; interactCall(1.0,true); } // holding B keeps calling
+  if(keys.b&&callHoldAt&&now-callHoldAt>450&&now-callHoldLast>(callHoldLast===callHoldAt?450:3800)){ callHoldLast=now; interactCall(1.0,true); } // hold B: the song starts after half a second, then repeats
   W.clouds.position.x=Math.sin(t*0.004)*260; W.clouds.position.z=Math.cos(t*0.003)*160;
   if(mode==='travel'){
     stepTravel(me.r,menuOpen?{turn:0,pitch:0,flex:0,level:true}:myInput(dt,fx),dt); updateTravel(dt,t,now);
@@ -1817,12 +1997,30 @@ function syncModel(r,t,dt){
   const m=r.model; m.position.copy(r.pos); m.rotation.set(-r.pitch,r.yaw,r.roll,'YXZ');
   const blink=r.inv>0&&r.tumble<=0?(Math.sin(t*30)>0):true; m.visible=blink;
   const u=m.userData;
+  // in a steep dive the wings fold back part of the way
+  if(r.isMe&&mode==='travel'){ const tuck=clamp((-r.pitch-0.22)/0.45,0,1)*0.5; u.fold=(u.fold||0)+(tuck-(u.fold||0))*(1-Math.exp(-dt*6)); } else if(u.fold) u.fold=0;
   animBird(m,t,phase==='countdown'?0.2:0.25+0.75*Math.max(r.boostVis,(r.v-35)/60),r.phase,dt);
   m.updateMatrixWorld();
   updateTrail(r.trail,m,0.15+0.85*clamp(r.boostVis+(r.updraft>0?0.5:0),0,1));
   if(r.label){ r.label.position.copy(r.pos); r.label.position.y+=4.5; const d=r.pos.distanceTo(R.camera.position); r.label.material.opacity=clamp((d-12)/20,0,1); r.label.visible=d<700; }
 }
 const SC={}; const sv=n=>SC[n]||(SC[n]=new T.Vector3());
+/* Bird's-eye view: the camera sits just above and behind your own head, so your wings beat at the edges of the view
+   and the horizon rolls as you bank. */
+function birdEyes(camera,r,dt){
+  const m=r.model, u=m.userData, s=m.scale.x;
+  for(const w of u.wings){ w.pivot.rotation.z*=0.38; w.elbow.rotation.z*=0.38; } // your own wings beat less high, so they never block the view
+  camera.position.set(0,0.66*s,-0.27*s).applyQuaternion(m.quaternion).add(r.pos); // high enough that the wings frame the view without blocking it
+  const ahead=sv('ahead').copy(r.pos).addScaledVector(r.fwd,30*Math.max(1,s)); ahead.y+=0.25*s;
+  R.eyeRoll=(R.eyeRoll||0)+((r.tumble>0?0:-clamp(r.roll,-1,1)*0.72)-(R.eyeRoll||0))*(1-Math.exp(-dt*9));
+  camera.lookAt(ahead); camera.rotateZ(R.eyeRoll);
+}
+// in bird's-eye view your own head and body are hidden (you are inside them); the wings stay
+function setOwnBody(r,show){
+  const u=r.model?.userData; if(!u||u.shown===show) return; u.shown=show;
+  const keep=new Set(u.wings.map(w=>w.pivot));
+  for(const part of u.body.children) if(!keep.has(part)) part.visible=show;
+}
 function render(dt,now){
   const t=now/1000, cv=$('raceCanvas'), rect=cv.getBoundingClientRect(), w=Math.max(1,Math.round(rect.width)), h=Math.max(1,Math.round(rect.height));
   const {renderer,camera}=R;
@@ -1830,22 +2028,37 @@ function render(dt,now){
   for(const r of racers) syncModel(r,t,dt);
   for(const rm of remotes.values()) if(rm.r) syncModel(rm.r,t,dt);
   // chase camera
-  const tv=mode==='travel', r=me.r, k=1-Math.exp(-dt*(tv?3.5:6)), sk=W.co.usc?clamp(0.2+citySize()*0.45,0.4,0.9):1, back=((camMode===1?34:tv?15:13)+5*r.boostVis)*sk;
+  const tv=mode==='travel', r=me.r, k=1-Math.exp(-dt*13), sk=W.co.usc?clamp(0.2+citySize()*0.45,0.4,0.9):1, back=((camMode===1?34:tv?12.5:13)+4*r.boostVis)*sk;
   const flat=sv('flat').set(Math.sin(r.yaw),0,Math.cos(r.yaw));
   const want=sv('want').copy(r.pos).addScaledVector(r.fwd,-back*0.75).addScaledVector(flat,-back*0.25); want.y+=(camMode===1?11:tv?4.8:4.2)*sk;
   if(camMode===2){ want.copy(r.pos).addScaledVector(sv('side').set(Math.cos(r.yaw),0,-Math.sin(r.yaw)),16*sk).addScaledVector(flat,5); want.y+=2.5; }
   if(phase==='done'||(r.fin!=null&&phase==='race')){ const a=t*0.3; want.copy(r.pos).add(sv('orb').set(Math.sin(a)*22,8,Math.cos(a)*22)); }
-  if(camera.position.distanceTo(want)>150) camera.position.copy(want); else camera.position.lerp(want,k);
-  if(W.usc){ for(let k=0;k<8;k++){ const b=bAt(camera.position.x,camera.position.z); if(!b||camera.position.y>b.h+0.5) break; camera.position.lerp(r.pos,0.3); } } // never film from inside a wall
+  /* The camera's place is smoothed relative to the bird. Smoothing its position in the world made it trail further
+     behind the faster you flew, which felt like lag. */
+  const off=sv('off').copy(want).sub(r.pos);
+  if(!R.off||R.offBird!==r||R.off.distanceTo(off)>150){ R.off=off.clone(); R.offBird=r; } else R.off.lerp(off,k);
+  camera.position.copy(r.pos).add(R.off);
+  // The view does not bounce with your wingbeats: at several beats a second that read as stutter.
+  if(W.usc){ // never film from inside a wall: find how far towards the bird the camera must come, then glide there
+    const at=sv('probe'); let need=0;
+    for(let i=0;i<=8;i++){ need=1-0.7**i; at.copy(camera.position).lerp(r.pos,need); const b=bAt(at.x,at.z); if(!b||at.y>b.h+0.5) break; }
+    R.pull=(R.pull||0)+(need-(R.pull||0))*(1-Math.exp(-dt*(need>(R.pull||0)?22:3.5))); // quickly in, gently back out
+    if(R.pull>0.001) camera.position.lerp(r.pos,R.pull); }
   const g=(W.usc?heightAt(camera.position.x,camera.position.z):groundAt(camera.position.x,camera.position.z))+(W.usc?1.2:2); if(camera.position.y<g) camera.position.y=g;
-  const look=sv('look').copy(r.pos).addScaledVector(r.fwd,camMode===2?2:10*sk); look.y+=1.5*sk; R.look.lerp(look,1-Math.exp(-dt*10));
-  camera.lookAt(R.look);
-  R.roll=(R.roll||0)+((r.tumble>0?0:-clamp(r.roll,-1,1)*0.28)-(R.roll||0))*(1-Math.exp(-dt*3)); camera.rotateZ(R.roll); // the horizon tilts a little into turns
+  const look=sv('look').copy(r.pos).addScaledVector(r.fwd,camMode===2?2:10*sk); look.y+=1.5*sk;
+  const rel=look.sub(r.pos); if(!R.rel) R.rel=rel.clone(); else R.rel.lerp(rel,1-Math.exp(-dt*20)); R.look.copy(r.pos).add(R.rel);
+  if(camMode===3){ birdEyes(camera,r,dt); }
+  else {
+    camera.lookAt(R.look);
+    R.roll=(R.roll||0)+((r.tumble>0?0:-clamp(r.roll,-1,1)*0.4)-(R.roll||0))*(1-Math.exp(-dt*7)); camera.rotateZ(R.roll); // the horizon tilts into turns
+  }
+  setOwnBody(r,camMode!==3);
+  const near=camMode===3?0.06:0.5; if(camera.near!==near){ camera.near=near; camera.updateProjectionMatrix(); }
   if(shake>0){ shake=Math.max(0,shake-dt); camera.position.x+=(Math.random()-0.5)*shake*1.5; camera.position.y+=(Math.random()-0.5)*shake*1.5; }
-  const fov=(tv?62:66)+(tv?14:20)*r.boostVis+(r.updraft>0||r.rocket>0?6:0); R.fov+=(fov-R.fov)*Math.min(1,dt*4);
+  const fov=(camMode===3?78:tv?62:66)+(tv?10:16)*r.boostVis+clamp((r.v-30)*0.2,0,16)+(r.updraft>0||r.rocket>0?6:0); R.fov+=(fov-R.fov)*Math.min(1,dt*4); // the view widens as you speed up
   if(Math.abs(camera.fov-R.fov)>0.05){ camera.fov=R.fov; camera.updateProjectionMatrix(); }
   // speed lines
-  const sp=W.speed, lp=sp.lp, op=clamp(r.boostVis*1.2-0.15+(r.rocket>0?0.6:0),0,1)*0.35; sp.lines.material.opacity=op;
+  const sp=W.speed, lp=sp.lp, op=clamp(Math.max(r.boostVis*1.2-0.15,(r.v-45)/45)+(r.rocket>0?0.6:0),0,1)*0.35; sp.lines.material.opacity=op;
   if(op>0.01){ for(let j=0;j<sp.seeds.length;j++){ const s=sp.seeds[j]; s.z+=r.v*dt*1.6; if(s.z>-2){ s.z=-60-Math.random()*20; s.a=Math.random()*6.28; s.r=5+Math.random()*8; }
       const x=Math.cos(s.a)*s.r, y=Math.sin(s.a)*s.r*0.65, o=j*6; lp[o]=x; lp[o+1]=y; lp[o+2]=s.z; lp[o+3]=x; lp[o+4]=y; lp[o+5]=s.z-3-r.v*0.05; }
     sp.lines.geometry.attributes.position.needsUpdate=true; }
@@ -1854,18 +2067,23 @@ function render(dt,now){
   adaptScale(dt,now);
   if(W.water){ W.waterU.time.value=t; W.waterU.camPos.value.copy(camera.position); W.water.position.x=Math.round(camera.position.x/70)*70; W.water.position.z=Math.round(camera.position.z/70)*70; }
   W.sun.position.copy(r.pos).addScaledVector(W.sunDir,500); W.sun.target.position.copy(r.pos); W.sun.target.updateMatrixWorld();
-  { const sm=renderer.shadowMap; if(sm.enabled){ sm.autoUpdate=false; R.fr=(R.fr||0)+1; sm.needsUpdate=R.fr<6||R.fr%2===0; } } // the shadow pass (every building tile again) runs every other frame: shadows stay anchored to the world, half the cost
+  { const sm=renderer.shadowMap; if(sm.enabled){ sm.autoUpdate=false; R.fr=(R.fr||0)+1; sm.needsUpdate=R.fr<6||R.ft<11.5||R.fr%2===0; } } // the shadow pass: every frame when frames are quick, otherwise every other one
+  // prepare every material while the world is loading, not the first time it comes into view in mid-flight
+  if(!W.compiled){ W.compiled=true; const hidden=[];
+    try{ renderer.compile(W.scene,camera); W.scene.traverse(o=>{ if(o.frustumCulled){ o.frustumCulled=false; hidden.push(o); } }); renderer.render(W.scene,camera); }catch{}
+    for(const o of hidden) o.frustumCulled=true; R.warm=60; }
   renderer.render(W.scene,camera);
   if(photoReq){ photoReq=false; savePhoto(); }
-  drawHud(now);
+  // the overlay (map, compass, dials) is redrawn about 30 times a second; the 3D view runs at the full frame rate
+  if(now-(R.hudAt||0)>=HUD_MS||rect.width!==R.hudW){ R.hudAt=now; R.hudW=rect.width; drawHud(now); }
 }
 // Dynamic resolution: if frames get slow, render fewer pixels (the HUD stays sharp); creep back up when there is headroom.
 function adaptScale(dt,now){
   if(R.warm>0){ R.warm--; return; }
   R.ft+=(dt*1000-R.ft)*0.06;
   const q=QUAL[$('rQuality').value]||QUAL.medium, apply=()=>R.renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.pr)*R.scale);
-  if(R.ft>25&&R.scale>0.55&&now-R.adj>1000){ if(now-R.raised<5000) R.cap=Math.max(0.55,R.scale-0.05); R.scale=Math.max(0.55,R.scale-0.1); R.adj=now; R.warm=20; apply(); }
-  else if(R.ft<19&&R.scale<R.cap&&now-R.adj>5000){ R.scale=Math.min(R.cap,R.scale+0.05); R.adj=now; R.raised=now; R.warm=20; apply(); }
+  if(R.ft>19&&R.scale>0.5&&now-R.adj>800){ if(now-R.raised<5000) R.cap=Math.max(0.5,R.scale-0.05); R.scale=Math.max(0.5,R.scale-0.1); R.adj=now; R.warm=20; apply(); }
+  else if(R.ft<14&&R.scale<R.cap&&now-R.adj>5000){ R.scale=Math.min(R.cap,R.scale+0.05); R.adj=now; R.raised=now; R.warm=20; apply(); }
 }
 function loop(now){
   requestAnimationFrame(loop);
@@ -1882,8 +2100,9 @@ function loop(now){
 }
 
 /* ---------- HUD ---------- */
+const HUD_MS=15; // about 60 times a second
 function hudCtx(){
-  const cv=$('raceHud'), r=cv.getBoundingClientRect(), d=devicePixelRatio||1, Wd=Math.max(1,Math.round(r.width*d)), Hd=Math.max(1,Math.round(r.height*d));
+  const cv=$('raceHud'), r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,1.25), Wd=Math.max(1,Math.round(r.width*d)), Hd=Math.max(1,Math.round(r.height*d));
   if(cv.width!==Wd||cv.height!==Hd){ cv.width=Wd; cv.height=Hd; }
   const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height); return [g,r.width,r.height];
 }
@@ -1897,7 +2116,7 @@ function panel(g,x,y,w,h,a=0.45){ g.fillStyle=`rgba(8,12,18,${a})`; g.beginPath(
 function drawHud(now){
   const [g,w,h]=hudCtx(), r=me.r, fx=W.fx||{L:0,src:'none'}, sc=clamp(w/1000,0.65,1.4);
   if(W.flashT&&now-W.flashT<300){ g.fillStyle=`rgba(255,255,255,${0.7*(1-(now-W.flashT)/300)})`; g.fillRect(0,0,w,h); }
-  if(hideHud) return;
+  if(hideHud){ drawGaze(g,w,h); return; }
   g.save(); g.scale(sc,sc); const Wv=w/sc, Hv=h/sc; drawCalOverlay(g,Wv,Hv,now,fx);
   if(mode==='travel'){ drawTravelHud(g,Wv,Hv,now,fx); g.restore(); drawGaze(g,w,h); return; }
   const racing=phase!=='free', inIt=participants.includes(me.id);
@@ -1918,22 +2137,21 @@ function drawHud(now){
   // speed (bottom-left)
   panel(g,14,Hv-74,150,60); g.fillStyle='#fff'; g.font='800 32px "DM Sans",system-ui'; g.fillText(Math.round(r.v*3.6),26,Hv-34);
   g.font='600 13px "DM Sans",system-ui'; g.fillStyle='#aab4c2'; g.fillText('km/h',26,Hv-20); g.fillText(BD[me.c].name.split(' ').pop(),90,Hv-20);
-  // flex + stamina meter (bottom-centre)
-  const mw=380, mx=(Wv-mw)/2, my=Hv-74; panel(g,mx-12,my-8,mw+24,68);
+  // flex meter (bottom-centre)
+  const mw=380, mx=(Wv-mw)/2, my=Hv-60; panel(g,mx-12,my-8,mw+24,52);
   g.fillStyle='#1a2230'; g.beginPath(); g.roundRect(mx,my+16,mw,18,9); g.fill();
   if(phase==='countdown'){ g.fillStyle='rgba(127,255,176,.28)'; g.fillRect(mx+mw*0.45,my+16,mw*0.3,18); }
   const gr=g.createLinearGradient(mx,0,mx+mw,0); gr.addColorStop(0,'#3ecf8e'); gr.addColorStop(0.6,'#f0c040'); gr.addColorStop(1,'#ff5d5d');
-  g.fillStyle=r.exhaust?'#5a6170':gr; g.beginPath(); g.roundRect(mx,my+16,Math.max(0.001,mw*(phase==='countdown'?fx.L:r.flex)),18,9); g.fill();
+  g.fillStyle=gr; g.beginPath(); g.roundRect(mx,my+16,Math.max(0.001,mw*(phase==='countdown'?fx.L:r.flex)),18,9); g.fill();
   g.strokeStyle='rgba(255,255,255,.25)'; for(const q of [0.25,0.5,0.75]){ g.beginPath(); g.moveTo(mx+mw*q,my+16); g.lineTo(mx+mw*q,my+34); g.stroke(); }
-  g.fillStyle='#2a3240'; g.fillRect(mx,my+40,mw,6); g.fillStyle=r.exhaust?'#ff5d5d':'#6fd39b'; g.fillRect(mx,my+40,mw*r.stam,6);
   g.font='700 13px "DM Sans",system-ui'; g.fillStyle='#fff';
   g.fillText(`FLEX ${Math.round((phase==='countdown'?fx.L:r.flex)*100)}%`,mx,my+10);
   g.textAlign='right'; g.fillStyle=fx.src==='none'?'#ff9a8a':'#aab4c2'; g.font='500 12px "DM Sans",system-ui';
   const kbOn=ctrl==='kb'||(ctrl==='all'&&$('rKeyBoost').checked);
   g.fillText(fx.src!=='none'?`boost from ${fx.src}`:ctrl==='kb'?'Hold Space to boost':(fx.trained?'Flex model ready: connect a signal':'No flex model: press F to calibrate here')+(kbOn?' · Space boosts':''),mx+mw,my+10);
-  g.textAlign='left'; g.fillStyle='#aab4c2'; g.fillText(r.exhaust?'Exhausted. Relax to recover':'stamina',mx,my+58);
+  g.textAlign='left';
   // minimap (top-right)
-  drawMinimap(g,Wv-184,14,170);
+  g.save(); g.globalAlpha=MAP_ALPHA; drawMinimap(g,Wv-MAP_SIZE-14,14,MAP_SIZE); g.restore();
   // centre messages
   g.textAlign='center';
   if(phase==='countdown'){ const s=Math.ceil((goAt-now)/1000); g.font='900 110px "DM Sans",system-ui'; g.fillStyle='#fff'; g.strokeStyle='rgba(0,0,0,.4)'; g.lineWidth=6;
@@ -1959,8 +2177,8 @@ function drawHud(now){
 function drawMinimap(g,x,y,s){
   const tr=W.tr, [x0,x1,z0,z1]=tr.box, span=Math.max(x1-x0,z1-z0)*1.1, cx=(x0+x1)/2, cz=(z0+z1)/2;
   const P=(px,pz)=>[x+s/2+(px-cx)/span*s,y+s/2+(pz-cz)/span*s];
-  panel(g,x,y,s,s,0.4);
-  g.strokeStyle='rgba(255,255,255,.65)'; g.lineWidth=3; g.beginPath(); for(let i=0;i<=M;i+=6){ const p=tr.P[i%M], [a,b]=P(p.x,p.z); i?g.lineTo(a,b):g.moveTo(a,b); } g.stroke();
+  panel(g,x,y,s,s,0.22);
+  g.strokeStyle='rgba(255,255,255,.65)'; g.lineWidth=2; g.beginPath(); for(let i=0;i<=M;i+=6){ const p=tr.P[i%M], [a,b]=P(p.x,p.z); i?g.lineTo(a,b):g.moveTo(a,b); } g.stroke();
   const [sa,sb]=P(tr.P[0].x,tr.P[0].z); g.fillStyle='#fff'; g.fillRect(sa-4,sb-4,8,8);
   const dot=(p,col,rad)=>{ const [a,b]=P(p.x,p.z); g.fillStyle=col; g.beginPath(); g.arc(a,b,rad,0,Math.PI*2); g.fill(); };
   for(const r of racers) if(r.isBot) dot(r.pos,'#ffe08a',4);
@@ -1969,22 +2187,24 @@ function drawMinimap(g,x,y,s){
 }
 
 /* ---------- roster previews (rendered once with three.js) ---------- */
-function renderPreviews(){
+// The bird pictures in the picker are drawn one per tick after the world is up, so they don't delay the first frame.
+async function renderPreviews(){
   try{
     const rr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); rr.setSize(168,126,false); rr.toneMapping=T.ACESFilmicToneMapping;
     const sc=new T.Scene(); sc.add(new T.HemisphereLight('#ffffff','#556070',1.6)); const dl=new T.DirectionalLight('#ffffff',2.4); dl.position.set(3,5,4); sc.add(dl);
     const cam=new T.PerspectiveCamera(30,4/3,0.1,100);
-    const saveW=W; W=W||{};
     for(const B of BIRDS){
-      const m=buildBird(B); m.scale.setScalar(1); m.rotation.set(-0.15,Math.PI*0.78,0.15,'YXZ'); animBird(m,0.06,0.3,0); sc.add(m);
+      await new Promise(res=>setTimeout(res,60));
+      const saveW=W; W=W||{};
+      const m=buildBird(B); W=saveW; m.scale.setScalar(1); m.rotation.set(-0.15,Math.PI*0.78,0.15,'YXZ'); animBird(m,0.06,0.3,0); sc.add(m);
       const box=new T.Box3().setFromObject(m), c=box.getCenter(new T.Vector3()), sz=box.getSize(new T.Vector3()).length();
-      cam.position.copy(c).add(new T.Vector3(0.25,0.35,1).normalize().multiplyScalar(sz*1.75)); cam.lookAt(c);
+      cam.position.copy(c).add(new T.Vector3(0.78,0.2,1).normalize().multiplyScalar(sz*1.14)); cam.lookAt(c); // from the front and a little above, so the wings are lit: shows mask, throat and chest
       rr.render(sc,cam);
       const img=document.querySelector(`#rRoster button[data-id="${B.id}"] .pv`);
       if(img){ const im=document.createElement('img'); im.className='pv'; im.alt=''; im.src=rr.domElement.toDataURL(); img.replaceWith(im); }
       sc.remove(m);
     }
-    W=saveW; rr.dispose();
+    rr.dispose();
   }catch(e){ console.warn('preview render failed',e); }
 }
 
@@ -1994,22 +2214,23 @@ function buildRoster(){
   for(const B of BIRDS){
     const b=document.createElement('button'); b.type='button'; b.dataset.id=B.id; b.title=`${B.name} (${B.sci})`;
     const pv=document.createElement('div'); pv.className='dot pv'; pv.style.background=B.look.body;
-    const sp=document.createElement('span'); sp.textContent=B.name.replace('Ruby-throated ','');
-    b.append(pv,sp); b.onclick=()=>pickBird(B.id); box.append(b);
+    const sp=document.createElement('span'); sp.textContent=B.name;
+    const tag=document.createElement('em'); tag.textContent=B.lec; tag.title='Shown in lecture '+B.lec.replace(/L/g,'');
+    b.append(tag,pv,sp); b.onclick=()=>pickBird(B.id); box.append(b);
   }
   markBird();
 }
 function markBird(){
   for(const b of $('rRoster').children) b.classList.toggle('sel',b.dataset.id===me.c);
   const B=BD[me.c], bar=v=>'●'.repeat(clamp(Math.round((v-0.7)*10),1,7))+'○'.repeat(7-clamp(Math.round((v-0.7)*10),1,7));
-  $('rPick').textContent=`${B.name} (${B.sci})\n${B.fact}\nSpeed ${bar(B.spd)}  Boost ${bar(B.boost)}\nHandling ${bar(B.hnd)}  Accel ${bar(B.acc)}\nStamina ${bar(B.stam)}${B.tough?'  · shrugs off crashes':''}${B.quick?'  · recovers fast':''}`;
+  $('rPick').textContent=`${B.name} (${B.sci}) · lecture ${B.lec.replace(/L/g,'')}\n${B.fact}\nSpeed ${bar(B.spd)}  Boost ${bar(B.boost)}\nHandling ${bar(B.hnd)}  Accel ${bar(B.acc)}\n${B.tough?'  · shrugs off crashes':''}${B.quick?'  · recovers fast':''}`;
 }
 function pickBird(id){
   if(phase==='countdown'||phase==='race'){ msg('You can change birds after the race.',true); return; }
   stopBirdSounds(); // the old bird goes quiet at once: its call, its wing hum, anything still ringing
   me.c=id; prefs(true); markBird();
   if(me.r){ me.r.c=id; attachModel(me.r); }
-  if(AU.ctx){ AU.callAt=performance.now()+9000; AU.surgeAt=performance.now()+3000; setTimeout(()=>{ if(me.c===id) callNow(0.8); },220); } // and the new bird introduces itself
+  if(AU.ctx){ AU.callAt=performance.now()+9000; AU.surgeAt=performance.now()+3000; setTimeout(()=>{ if(me.c===id) callNow(0.8,{long:true}); },220); } // and the new bird introduces itself with its song
 }
 function buildCourses(){
   const box=$('rCourses'); box.replaceChildren();
@@ -2035,7 +2256,7 @@ window.addEventListener('keydown',e=>{
   if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k)) e.preventDefault();
   audioInit();
   if(k==='r'&&!e.repeat&&me.r&&W&&phase!=='countdown'){ if(mode==='travel') placeTravel(me.r); else respawn(me.r); }
-  if(k==='c'&&!e.repeat){ camMode=(camMode+1)%3; banner={t:['Chase camera','Wide camera','Side camera'][camMode],until:performance.now()+900,c:'#ffffff'}; }
+  if(k==='c'&&!e.repeat) setView((camMode+1)%4);
   if(k==='h'&&!e.repeat) hideHud=!hideHud;
   if(k==='g'&&!e.repeat) toggleFs();
   if(k==='o'&&!e.repeat){ if(menuOpen) closeMenu(); else openMenu(); }
@@ -2045,6 +2266,7 @@ window.addEventListener('keydown',e=>{
   if(/^[1-5]$/.test(k)&&!e.repeat&&client?.connected&&!e.ctrlKey&&!e.metaKey){ sendEmote(['👋','❤️','🎉','😮','📍'][+k-1]); }
   if(k==='b'&&!e.repeat&&phase!=='countdown'){ interactCall(0.85,false); callHoldAt=performance.now(); callHoldLast=callHoldAt; }
   if(k==='f'&&!e.repeat) calFlex();
+  if(k==='v'&&!e.repeat) recenterGaze();
   if(k==='m'&&!e.repeat&&mode==='travel'&&W&&W.usc){ if(MS&&!MS.done) stopMission(); else startMission(MISSIONS[W.co.id][0].id); }
   if(k==='p'&&!e.repeat) takePhoto();
   keys[k]=true;
@@ -2808,12 +3030,12 @@ function refreshMenu(){
   set('rmCam','Camera',['Chase','Wide','Side'][camMode]); set('rmMission',MS&&!MS.done?'Stop mission':'Start mission',first?first.name:'city maps only');
   set('rmTod','Time of day',ENV.mode); set('rmWx','Weather',ENV.weather); set('rmHand','Hand gestures',hv==='off'?'off':hv==='both'?'steer + flap':'flap only'); set('rmNeutral','Hand neutral','set where centre is');
   set('rmSound','Sound',$('rSound').checked?'on':'off'); set('rmHud','HUD',hideHud?'hidden':'shown'); set('rmAuto','Dwell click',$('eyDwell')?.checked?'on':'off');
-  set('rmResume','Resume','back to flying'); set('rmExit','Exit fullscreen'); set('rmEyeCal','Calibrate eyes','13 dots'); set('rmCenter','Re-center gaze','look at the middle'); set('rmFlex','Calibrate flex'); set('rmCall','Bird call'); set('rmPhoto','Photo');
+  set('rmResume','Resume','back to flying'); set('rmExit','Exit fullscreen'); set('rmEyeCal','Calibrate eyes','about 40 s'); set('rmCenter','Re-center gaze','look at the middle'); set('rmFlex','Calibrate flex'); set('rmCall','Bird call'); set('rmPhoto','Photo');
 }
 function wireFsUi(){
   const on=(id,fn)=>{ $(id).onclick=()=>{ fn(); if(menuOpen) refreshMenu(); }; };
   on('rmResume',closeMenu); on('rmExit',()=>{ closeMenu(); document.exitFullscreen?.(); });
-  on('rmCam',()=>{ camMode=(camMode+1)%3; });
+  on('rmCam',()=>setView((camMode+1)%4));
   on('rmMission',()=>{ if(MS&&!MS.done){ stopMission(); } else if(W&&W.usc&&mode==='travel'){ closeMenu(); startMission(MISSIONS[W.co.id][0].id); } else banner={t:'Missions run on the USC and LA maps',until:performance.now()+1800,c:'#ffd27f'}; });
   on('rmTod',()=>{ envSet(TODS[(TODS.indexOf(ENV.mode)+1)%TODS.length],ENV.weather,true); }); on('rmWx',()=>{ envSet(ENV.mode,WXS[(WXS.indexOf(ENV.weather)+1)%WXS.length],true); });
   on('rmEyeCal',()=>{ const E=window.EyeControl; closeMenu(); if(E?.running()) E.calibrate(); else banner={t:'Start eye tracking first',until:performance.now()+1800,c:'#ffd27f'}; });
@@ -2836,7 +3058,7 @@ function wireFsUi(){
 function updateFsUi(dt,now){
   $('rWrap').classList.toggle('eye-on',!!window.EyeControl?.running?.());
   const btn=$('rMenuBtn'); if(!fsOn()||menuOpen||!menuAvail()){ menuDwell=0; btn.style.removeProperty('--dwell'); return; }
-  if(gazeInHot()) menuDwell+=dt; else menuDwell=Math.max(0,menuDwell-dt*2);
+  const hot=gazeInHot(); btn.classList.toggle('looking',hot); if(hot) menuDwell+=dt; else menuDwell=Math.max(0,menuDwell-dt*2);
   btn.style.setProperty('--dwell',clamp(menuDwell,0,1).toFixed(2)); if(menuDwell>=1){ menuDwell=0; openMenu(); }
 }
 const handActive=()=>mode==='travel'&&ctrl!=='kb'&&$('rHand').value!=='off'&&!!window.HandControl?.running?.();
@@ -3328,6 +3550,10 @@ function init(){
   $('rCopy').onclick=()=>navigator.clipboard.writeText($('rRoom').value).then(()=>msg('Room code copied. Send it to the people you want to race.'),()=>msg('Copy failed. Select the code and copy it by hand.',true));
   $('rName').onchange=()=>{ me.name=$('rName').value.trim().slice(0,16); prefs(true); };
   for(const id of ['rLaps','rBots','rKeyBoost','rAssist','rInvert','rQuality','rEyeSens','rSound','rTapPhoto']) $(id).addEventListener('change',()=>prefs(true));
+  try{ const v=+localStorage.getItem('emgPosture.birdView'); if(v>=0&&v<4) camMode=v; const sp=localStorage.getItem('emgPosture.flightSpeed'); if(sp) $('rSpeed').value=sp; }catch{}
+  $('rView').value=String(camMode);
+  $('rView').onchange=()=>{ setView(+$('rView').value); $('rView').blur(); };
+  $('rSpeed').onchange=()=>{ try{ localStorage.setItem('emgPosture.flightSpeed',$('rSpeed').value); }catch{} $('rSpeed').blur(); };
   $('rMode').onchange=()=>setMode($('rMode').value);
   if($('rHearts')){ try{ const v=localStorage.getItem('emgPosture.hearts'); if(v!=null) $('rHearts').checked=v==='1'; }catch{} $('rHearts').onchange=()=>{ try{ localStorage.setItem('emgPosture.hearts',$('rHearts').checked?'1':'0'); }catch{} hearts=STARTH; };
   }
@@ -3342,6 +3568,9 @@ function init(){
     if(E.running()){ msg('Eye tracking is already on. Look left/right of the centre to turn, up/down to climb or dive.'); return; }
     msg('Starting the camera…'); await E.start();
     msg(E.running()?'Eye tracking on. If the ring does not follow your eyes, press Calibrate eyes.':'The camera did not start. See the Eye control tab for details.',!E.running()); };
+  $('rEyeCenter').onclick=()=>{ $('rEyeCenter').blur(); $('rWrap').scrollIntoView({block:'center'}); recenterGaze(); };
+  try{ $('rGazeDot').checked=localStorage.getItem('emgPosture.gazeDot')!=='0'; }catch{}
+  $('rGazeDot').onchange=()=>{ try{ localStorage.setItem('emgPosture.gazeDot',$('rGazeDot').checked?'1':'0'); }catch{} };
   $('rEyeCal').onclick=()=>{ const E=window.EyeControl; if(!E?.running()){ msg('Start eye tracking first.',true); return; } E.calibrate(); };
   window.addEventListener('emgtap',()=>{ if(EMG().activeTab()!=='tabRace') return; if(!menuOpen&&menuAvail()&&gazeInHot()){ openMenu(); return; } if(menuOpen) return; if(mode==='travel'&&$('rTapPhoto').checked&&!window.EyeControl?.calibrating?.()) takePhoto(); });
   $('rWrap').addEventListener('pointerdown',audioInit);
@@ -3353,5 +3582,5 @@ function init(){
   requestAnimationFrame(loop);
 }
 init();
-window.SkyRace={life:{get:()=>hearts,set:v=>{ hearts=v; },hurt:hurtMe},BIRDS,COURSES,LANDMARKS,_state:()=>({me,racers,remotes,phase,W,R,laps,participants,mode,ctrl}),startRace,startClicked,pickCourse,pickBird,stepRacer,stepTravel,standings,setMode,eyeSteering,takePhoto,usc:()=>({U,bAt,groundAt}),mission:()=>MS,env:()=>ENV,real:()=>Object.fromEntries(Object.entries(REAL).map(([k,v])=>[k,v&&v.buf?+v.buf.duration.toFixed(1):v]))};
+window.SkyRace={sonogram:()=>SONO,fft,analyse,analyser,life:{get:()=>hearts,set:v=>{ hearts=v; },hurt:hurtMe},BIRDS,COURSES,LANDMARKS,_state:()=>({me,racers,remotes,phase,W,R,laps,participants,mode,ctrl}),startRace,startClicked,pickCourse,pickBird,stepRacer,stepTravel,standings,setMode,eyeSteering,takePhoto,usc:()=>({U,bAt,groundAt}),mission:()=>MS,env:()=>ENV,real:()=>Object.fromEntries(Object.entries(REAL).map(([k,v])=>[k,v&&v.buf?+v.buf.duration.toFixed(1):v]))};
 })();

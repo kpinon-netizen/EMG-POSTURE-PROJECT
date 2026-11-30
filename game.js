@@ -27,17 +27,17 @@ const BLAST={l:-250,r:1450,t:-450,b:950};
 // main:true platforms can't be dropped through. move:{amp,period} slides a platform sideways, timed by the wall clock so every player sees it in the same place.
 const ARENAS=[
   {id:'sky',name:'Sky Ruins',desc:'Classic: one wide stage, three floating ledges',sky:['#1b2440','#3c2f5c'],hill:'#2a2750',top:'#8fd18b',side:'#5a6585',under:'#3d4660',float:'#c9d3e6',grip:1,deco:'stars',
-    plats:[{x:250,y:500,w:700,main:true},{x:330,y:385,w:190},{x:680,y:385,w:190},{x:505,y:275,w:190}],spawn:[330,870,480,720],respawn:{x:600,y:120}},
+    plats:[{x:250,y:500,w:700,main:true},{x:330,y:385,w:190},{x:680,y:385,w:190},{x:505,y:275,w:190}]},
   {id:'twin',name:'Twin Peaks',desc:'Two cliffs with a gap in the middle',sky:['#ff9a5a','#7a3b6e'],hill:'#5b2c55',top:'#f2c46d',side:'#8a5a44',under:'#5e3a2e',float:'#f6e2c0',grip:1,deco:'sun',
-    plats:[{x:170,y:500,w:360,main:true},{x:670,y:500,w:360,main:true},{x:505,y:360,w:190}],spawn:[260,940,420,780],respawn:{x:600,y:120}},
+    plats:[{x:170,y:500,w:360,main:true},{x:670,y:500,w:360,main:true},{x:505,y:360,w:190}]},
   {id:'isles',name:'Floating Isles',desc:'Six small islands, no safe ground',sky:['#5ec8e8','#bfeaf5'],hill:'#8fcfb0',top:'#6fcf6b',side:'#7a8f5a',under:'#55663f',float:'#e9f5e0',grip:1,deco:'clouds',
-    plats:[{x:200,y:470,w:200,main:true},{x:500,y:520,w:200,main:true},{x:800,y:470,w:200,main:true},{x:350,y:330,w:150},{x:700,y:330,w:150},{x:525,y:210,w:150}],spawn:[300,900,600,425],respawn:{x:600,y:100}},
+    plats:[{x:200,y:470,w:200,main:true},{x:500,y:520,w:200,main:true},{x:800,y:470,w:200,main:true},{x:350,y:330,w:150},{x:700,y:330,w:150},{x:525,y:210,w:150}]},
   {id:'ferry',name:'Cloud Ferry',desc:'Two moving platforms glide over the stage',sky:['#2c3e70','#6a89cc'],hill:'#34497e',top:'#d8e2f5',side:'#8796bf',under:'#5c6a94',float:'#ffffff',grip:1,deco:'clouds',
-    plats:[{x:380,y:510,w:440,main:true},{x:150,y:370,w:180,move:{amp:260,period:8}},{x:870,y:370,w:180,move:{amp:-260,period:8}}],spawn:[440,760,540,660],respawn:{x:600,y:120}},
+    plats:[{x:380,y:510,w:440,main:true},{x:150,y:370,w:180,move:{amp:260,period:8}},{x:870,y:370,w:180,move:{amp:-260,period:8}}]},
   {id:'lake',name:'Frozen Lake',desc:'A huge slippery ice sheet. Hard to stop',sky:['#0f2a44','#5d8fb3'],hill:'#2d4f6e',top:'#e8f6ff',side:'#9ccbe6',under:'#5f8fb0',float:'#e8f6ff',grip:0.22,deco:'snow',
-    plats:[{x:150,y:500,w:900,main:true},{x:450,y:370,w:300}],spawn:[250,950,450,750],respawn:{x:600,y:120}},
+    plats:[{x:150,y:500,w:900,main:true},{x:450,y:370,w:300}]},
   {id:'tower',name:'Ember Tower',desc:'A small base and a tall climb',sky:['#2a0f0f','#6b2414'],hill:'#3d1510',top:'#ff9a3c',side:'#5a2b20',under:'#3a1a14',float:'#ffcf99',grip:1,deco:'embers',
-    plats:[{x:450,y:520,w:300,main:true},{x:300,y:410,w:150},{x:750,y:410,w:150},{x:525,y:300,w:150},{x:330,y:190,w:130},{x:740,y:190,w:130}],spawn:[480,720,375,825],respawn:{x:600,y:100}},
+    plats:[{x:450,y:520,w:300,main:true},{x:300,y:410,w:150},{x:750,y:410,w:150},{x:525,y:300,w:150},{x:330,y:190,w:130},{x:740,y:190,w:130}]},
 ];
 const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
 let A=null; // the active arena (with its own copy of the platforms)
@@ -49,7 +49,8 @@ function updatePlats(){
 
 /* ---------- state ---------- */
 const me={id:null,name:'',c:'voltail',body:null};
-let dummy=null, projs=[], fx=[], remotes=new Map();
+let projs=[], fx=[], remotes=new Map();
+let powerPops=[];
 let client=null, base=null, phase='free', matchId=null, participants=[], phaseEnd=0, fightStart=0, winnerText='';
 const keys={}; let jumpQ=false, downQ=false, lastSend=0, lastT=performance.now(), tapFlash=0;
 
@@ -66,7 +67,36 @@ function prefs(save){
   prefs(true);
 }
 
-function spawnBody(c,x){ return {c,x,y:120,vx:0,vy:0,face:x>600?-1:1,dmg:0,stocks:3,ground:false,jumps:1,stun:0,atk:0,atkType:null,cd:0,inv:1.5,out:false,drop:0,plat:null,hitSet:new Set()}; }
+/* ---------- random spawn spots ---------- */
+// Points along every platform that stays still, so nobody appears over a gap.
+function spawnSpots(){
+  const spots=[];
+  for(const p of A.plats){ if(p.move) continue;
+    const m=35, n=Math.max(1,Math.floor((p.w-2*m)/45)+1);
+    for(let i=0;i<n;i++) spots.push({x:n===1?p.x+p.w/2:p.x+m+(p.w-2*m)*i/(n-1),y:p.y-60}); // drop in from just above
+  }
+  return spots;
+}
+const pickOne=list=>list[Math.floor(Math.random()*list.length)];
+// Any spot on the field, away from other players when there is room.
+function randomSpot(){
+  const spots=spawnSpots(), others=[...remotes.values()].filter(r=>!r.o);
+  const clear=spots.filter(s=>others.every(r=>Math.hypot(r.dx-s.x,r.dy-s.y)>160));
+  return pickOne(clear.length?clear:spots);
+}
+// At a match start every browser shuffles the same way (seeded by the match id), so each player gets a different spot.
+function matchSpot(seed,idx){
+  let h=2166136261; for(const ch of seed) h=Math.imul(h^ch.charCodeAt(0),16777619);
+  const rnd=()=>{ h=Math.imul(h^(h>>>15),2246822507); h=Math.imul(h^(h>>>13),3266489909); return ((h^=h>>>16)>>>0)/4294967296; };
+  const spots=spawnSpots();
+  for(let i=spots.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [spots[i],spots[j]]=[spots[j],spots[i]]; }
+  const chosen=[];
+  for(const gap of [150,90,0]){ // spread out first, then relax if the arena is crowded
+    for(const s of spots) if(chosen.length<8&&!chosen.includes(s)&&chosen.every(c=>Math.abs(c.x-s.x)>=gap||Math.abs(c.y-s.y)>=100)) chosen.push(s);
+  }
+  return chosen[idx%chosen.length];
+}
+function spawnBody(c,spot=randomSpot()){ const {x,y}=spot; return {c,x,y,vx:0,vy:0,face:x>600?-1:1,dmg:0,stocks:3,ground:false,jumps:1,stun:0,atk:0,atkType:null,cd:0,inv:1.5,out:false,drop:0,plat:null,hitSet:new Set()}; }
 
 /* ---------- physics ---------- */
 function step(b,inp,dt){ // returns true if the body left the blast zone
@@ -105,40 +135,101 @@ function ko(b,isMe){
   window.Brawl3D?.shake(0.8);
   burst(Math.max(20,Math.min(VIEW.w-20,b.x)),Math.max(20,Math.min(VIEW.h-20,b.y)),CH[b.c].acc,30,600);
   if(isMe&&phase==='fight'){ b.stocks--; if(b.stocks<=0){ b.out=true; b.x=600; b.y=-2000; b.vx=b.vy=0; return; } }
-  Object.assign(b,{x:A.respawn.x,y:A.respawn.y,vx:0,vy:0,dmg:0,stun:0,inv:2,ground:false,atk:0,atkType:null});
+  const {x,y}=randomSpot();
+  Object.assign(b,{x,y,face:x>600?-1:1,vx:0,vy:0,dmg:0,stun:0,inv:2,ground:false,atk:0,atkType:null});
 }
 function burst(x,y,color,n,sp){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=sp*(0.3+Math.random()*0.7); fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.35+Math.random()*0.3,color,r:2+Math.random()*3}); } }
 
 /* ---------- attacks ---------- */
-function doAttack(){
+// A harder foot tap hits harder: 0.5x damage and knockback for the lightest tap up to 1.8x. The J key is always 1x.
+const powerMul=tap=>tap?0.5+1.3*Math.max(0,Math.min(1,tap.power)):1;
+// the strength of a tap is still rising for its first few hundredths of a second, so a hit waits for it (50 ms at most)
+const measuring=tap=>!!tap&&!tap.done&&performance.now()-tap.at<70;
+const scaled=(ch,tap)=>({dmg:Math.round(ch.dmg*powerMul(tap)*10)/10,kb:Math.round(ch.kb*powerMul(tap))});
+function doAttack(tap){ // every attack, foot tap or key, waits for the fighter's cooldown
   const b=me.body; if(!b||b.out||b.stun>0||b.cd>0||phase==='countdown'||phase==='over') return;
-  const ch=CH[b.c]; b.cd=ch.cd; b.hitSet=new Set();
+  const ch=CH[b.c]; b.cd=ch.cd; b.hitSet=new Set(); b.tap=tap||null; b.atkId=++nextAtk;
+  if(tap) powerPops.push({tap,at:performance.now()});
   if(ch.move==='proj'){ const n=ch.proj.n;
-    for(let i=0;i<n;i++){ const a=(i-(n-1)/2)*0.18; projs.push({x:b.x+b.face*30,y:b.y-30,vx:Math.cos(a)*ch.proj.v*b.face,vy:Math.sin(a)*ch.proj.v,r:ch.proj.r,life:ch.proj.life,c:b.c}); } }
+    for(let i=0;i<n;i++){ const a=(i-(n-1)/2)*0.18; projs.push({id:++nextAtk,tap:b.tap,x:b.x+b.face*30,y:b.y-30,vx:Math.cos(a)*ch.proj.v*b.face,vy:Math.sin(a)*ch.proj.v,r:ch.proj.r,life:ch.proj.life,c:b.c}); } }
   else if(ch.move==='dash'){ b.atk=0.22; b.atkType='dash'; b.vx=b.face*ch.dash; if(!b.ground) b.vy=Math.min(b.vy,-120); }
   else { b.atk=ch.move==='cone'?0.2:0.16; b.atkType=ch.move; }
 }
 function targets(){
   const t=[];
   for(const [id,r] of remotes){ if(r.o||r.i) continue; if(phase==='fight'&&!participants.includes(id)) continue; t.push({id,x:r.dx,y:r.dy}); }
-  if(dummy) t.push({id:'dummy',x:dummy.x,y:dummy.y});
   return t;
 }
 function sendHit(t,h){
   burst(t.x,t.y-26,CH[me.c].acc,8,220);
-  if(t.id==='dummy'){ applyHit(dummy,h); return; }
   client?.publish(`${base}/h/${t.id}`,JSON.stringify({...h,from:me.id,m:matchId}),{qos:1});
 }
 function circRect(px,py,r,cx,cy,hw,hh){ const dx=Math.max(Math.abs(px-cx)-hw,0), dy=Math.max(Math.abs(py-cy)-hh,0); return dx*dx+dy*dy<r*r; }
 function meleeHits(b){
-  if(!(b.atk>0)||!b.atkType) return; const ch=CH[b.c];
+  if(!(b.atk>0)||!b.atkType||measuring(b.tap)) return; const ch=CH[b.c];
   for(const t of targets()){
     if(b.hitSet.has(t.id)) continue; const tx=t.x, ty=t.y-26; let hit;
     if(b.atkType==='burst') hit=Math.hypot(tx-b.x,ty-(b.y-26))<ch.reach+24;
     else if(b.atkType==='dash') hit=circRect(tx,ty,24,b.x+b.face*18,b.y-28,34,30);
     else hit=circRect(tx,ty,24,b.x+b.face*(22+ch.reach/2),b.y-28,ch.reach/2,30);
-    if(hit){ b.hitSet.add(t.id); sendHit(t,{dmg:ch.dmg,kb:ch.kb,dx:b.atkType==='burst'?(Math.sign(tx-b.x)||b.face):b.face}); }
+    if(hit){ b.hitSet.add(t.id); sendHit(t,{...scaled(ch,b.tap),dx:b.atkType==='burst'?(Math.sign(tx-b.x)||b.face):b.face}); }
   }
+}
+
+/* ---------- clashes: when two players' attacks touch, both are cancelled ----------
+   Each player runs only their own attacks. Whoever sees the touch first removes their own attack and tells the other player,
+   who removes theirs, so a clash cancels both even when only one side noticed it. */
+let nextAtk=Math.floor(Math.random()*1e6); // ids for my shots and close-range attacks
+function meleeShape(c,type,x,y,f){ const R=CH[c].reach;
+  if(type==='burst') return {x,y:y-26,rad:R};
+  if(type==='dash') return {x:x+f*18,y:y-28,hw:34,hh:30};
+  return {x:x+f*(22+R/2),y:y-28,hw:R/2,hh:30};
+}
+function shapesTouch(a,b){
+  if(a.rad&&b.rad) return Math.hypot(a.x-b.x,a.y-b.y)<a.rad+b.rad;
+  if(a.rad) return circRect(a.x,a.y,a.rad,b.x,b.y,b.hw,b.hh);
+  if(b.rad) return circRect(b.x,b.y,b.rad,a.x,a.y,a.hw,a.hh);
+  return Math.abs(a.x-b.x)<a.hw+b.hw&&Math.abs(a.y-b.y)<a.hh+b.hh;
+}
+// fast shots can pass each other between two frames, so the last 50 ms of both paths are checked
+function shotsTouch(p,q){ for(let t=0;t<=0.05;t+=0.008) if(Math.hypot((p.x-p.vx*t)-(q.x-q.vx*t),(p.y-p.vy*t)-(q.y-q.vy*t))<p.r+q.r) return true; return false; }
+function endMelee(b){ if(b.atkType==='dash') b.vx=0; b.atk=0; b.atkType=null; }
+function clashFx(x,y){ burst(x,y,'#ffffff',14,320); burst(x,y,'#ffd640',10,220); window.Brawl3D?.shake(0.2); }
+function tellClash(id,theirs,x,y){ client?.publish(`${base}/h/${id}`,JSON.stringify({clash:1,...theirs,x:Math.round(x),y:Math.round(y),from:me.id,m:matchId}),{qos:1}); }
+// the other player saw a clash with one of my attacks
+function onClash(m){
+  const b=me.body; if(!b) return;
+  let hit=false;
+  if(m.pid!=null){ const n=projs.length; projs=projs.filter(p=>p.id!==num(m.pid,-1)); hit=projs.length<n; }
+  if(m.aid!=null&&b.atk>0&&b.atkId===num(m.aid,-1)){ endMelee(b); hit=true; }
+  if(hit) clashFx(num(m.x,b.x),num(m.y,b.y));
+}
+function clashes(now){
+  const b=me.body;
+  for(const [id,r] of remotes){
+    if(r.o||(phase==='fight'&&!participants.includes(id))) continue;
+    const age=Math.min((now-r.recv)/1000,0.1);
+    const dead=r.dead||(r.dead=new Set()); // their attacks already cancelled but still in an older update
+    const theirShots=(r.p||[]).filter(a=>a[3]&&!dead.has(a[3])).map(a=>({id:a[3],x:a[0]+a[4]*age,y:a[1]+a[5]*age,vx:a[4],vy:a[5],r:a[2]}));
+    const type={1:'dash',2:'cone',3:'burst'}[r.a];
+    let theirMelee=type&&r.ai&&!dead.has(r.ai)?meleeShape(r.c,type,r.dx,r.dy,r.f):null;
+    // 1) my shots against their shots and their close-range attack
+    for(const p of projs){
+      if(p.life<=0) continue;
+      const q=theirShots.find(q=>!dead.has(q.id)&&shotsTouch(p,q));
+      if(q){ p.life=0; dead.add(q.id); const x=(p.x+q.x)/2, y=(p.y+q.y)/2; clashFx(x,y); tellClash(id,{pid:q.id},x,y); continue; }
+      if(theirMelee&&shapesTouch({x:p.x,y:p.y,rad:p.r},theirMelee)){ p.life=0; dead.add(r.ai); theirMelee=null; clashFx(p.x,p.y); tellClash(id,{aid:r.ai},p.x,p.y); }
+    }
+    // 2) my close-range attack against theirs, and against their shots
+    if(b&&!b.out&&b.atk>0&&b.atkType){
+      const mine=meleeShape(b.c,b.atkType,b.x,b.y,b.face);
+      if(theirMelee&&shapesTouch(mine,theirMelee)){ const x=(mine.x+theirMelee.x)/2, y=(mine.y+theirMelee.y)/2; dead.add(r.ai); endMelee(b); clashFx(x,y); tellClash(id,{aid:r.ai},x,y); }
+      else { const q=theirShots.find(q=>!dead.has(q.id)&&shapesTouch(mine,{x:q.x,y:q.y,rad:q.r}));
+        if(q){ dead.add(q.id); endMelee(b); clashFx(q.x,q.y); tellClash(id,{pid:q.id},q.x,q.y); } }
+    }
+    if(dead.size>40) r.dead=new Set([...dead].slice(-20));
+  }
+  projs=projs.filter(p=>p.life>0);
 }
 
 /* ---------- networking ---------- */
@@ -168,7 +259,7 @@ function onMsg(topic,buf){
   if(!m||typeof m!=='object') return;
   if(topic===`${base}/c`){
     if(m.type==='start'&&Array.isArray(m.ids)) startMatch(m);
-    else if(m.type==='arena'&&AR[m.a]&&phase==='free'&&m.by!==me.id&&A.id!==m.a){ setArena(m.a); prefs(true); msg(`${String(m.n||'Someone').slice(0,16)} switched the arena to ${AR[m.a].name}.`); }
+    else if(m.type==='arena'&&AR[m.a]&&phase==='free'&&m.by!==me.id&&A.id!==m.a){ setArena(m.a); me.body=spawnBody(me.c); prefs(true); msg(`${String(m.n||'Someone').slice(0,16)} switched the arena to ${AR[m.a].name}.`); }
     return;
   }
   const parts=topic.split('/'), kind=parts[parts.length-2], id=parts[parts.length-1];
@@ -177,30 +268,31 @@ function onMsg(topic,buf){
     let r=remotes.get(id); if(!r){ r={dx:num(m.x,600),dy:num(m.y,120)}; remotes.set(id,r); }
     Object.assign(r,{n:String(m.n||'?').slice(0,16),c:CH[m.c]?m.c:'voltail',x:num(m.x,600),y:num(m.y,120),vx:num(m.vx),vy:num(m.vy),f:m.f<0?-1:1,
       d:Math.max(0,num(m.d)),s:Math.max(0,num(m.s,3)),o:!!m.o,st:!!m.st,a:num(m.a),i:!!m.i,
-      p:Array.isArray(m.p)?m.p.slice(0,12).filter(a=>Array.isArray(a)).map(a=>[num(a[0]),num(a[1]),Math.min(20,num(a[2],6))]):[],recv:performance.now()});
+      p:Array.isArray(m.p)?m.p.slice(0,12).filter(a=>Array.isArray(a)).map(a=>[num(a[0]),num(a[1]),Math.min(20,num(a[2],6)),num(a[3]),num(a[4]),num(a[5])]):[],ai:num(m.ai),recv:performance.now()});
   } else if(kind==='h'&&id===me.id){
     if(phase==='fight'&&m.m!==matchId) return;
-    applyHit(me.body,{dmg:Math.min(30,Math.max(0,num(m.dmg))),kb:Math.min(500,Math.max(0,num(m.kb))),dx:m.dx<0?-1:1});
+    if(m.clash){ onClash(m); return; }
+    applyHit(me.body,{dmg:Math.min(30,Math.max(0,num(m.dmg))),kb:Math.min(620,Math.max(0,num(m.kb))),dx:m.dx<0?-1:1});
   }
 }
 function publishState(){
   if(!client?.connected) return; const b=me.body;
   client.publish(`${base}/s/${me.id}`,JSON.stringify({n:me.name,c:me.c,x:Math.round(b.x),y:Math.round(b.y),vx:Math.round(b.vx),vy:Math.round(b.vy),f:b.face,
-    d:Math.round(b.dmg),s:b.stocks,o:b.out?1:0,st:b.stun>0?1:0,a:b.atk>0?({dash:1,cone:2,burst:3}[b.atkType]||0):0,i:b.inv>0?1:0,
-    p:projs.map(p=>[Math.round(p.x),Math.round(p.y),p.r])}),{qos:0});
+    d:Math.round(b.dmg),s:b.stocks,o:b.out?1:0,st:b.stun>0?1:0,a:b.atk>0?({dash:1,cone:2,burst:3}[b.atkType]||0):0,i:b.inv>0?1:0,ai:b.atk>0?b.atkId:0,
+    p:projs.map(p=>[Math.round(p.x),Math.round(p.y),p.r,p.id,Math.round(p.vx),Math.round(p.vy)])}),{qos:0});
 }
 function startMatch(m){
   matchId=String(m.m||''); participants=m.ids.map(String).slice(0,8);
   if(AR[m.a]) setArena(m.a);
   const idx=participants.indexOf(me.id);
-  me.body=spawnBody(me.c,A.spawn[Math.max(0,idx)%A.spawn.length]); me.body.inv=0;
+  me.body=spawnBody(me.c,matchSpot(matchId,Math.max(0,idx))); me.body.inv=0;
   if(idx<0){ me.body.out=true; me.body.y=-2000; }
-  projs=[]; dummy=null; phase='countdown'; phaseEnd=performance.now()+3000; winnerText='';
+  projs=[]; phase='countdown'; phaseEnd=performance.now()+3000; winnerText='';
   msg(idx<0?'A match started without you. You are watching; you can play in the next one.':'Match starting!');
 }
 function backToFree(){
   phase='free'; participants=[]; matchId=null;
-  me.body=spawnBody(me.c,me.body?.x>0&&me.body.x<1200?me.body.x:450);
+  me.body=spawnBody(me.c);
   if(client) msg('Free play. Press Start match when everyone has joined.');
 }
 function checkWinner(now){
@@ -214,19 +306,18 @@ function checkWinner(now){
 /* ---------- main loop ---------- */
 function update(dt,now){
   updatePlats();
-  if(!me.body) me.body=spawnBody(me.c,A.spawn[0]);
-  if(phase==='free'&&$('gDummy').checked&&!dummy){ dummy=spawnBody(me.c==='mosscap'?'boulderbeak':'mosscap',A.spawn[1]); dummy.face=-1; }
-  if(dummy&&(phase!=='free'||!$('gDummy').checked)) dummy=null;
+  if(!me.body) me.body=spawnBody(me.c);
   if(phase==='countdown'&&now>=phaseEnd){ phase='fight'; fightStart=now; }
   if(phase==='over'&&now>=phaseEnd) backToFree();
   const inp=phase==='countdown'?{}:{left:keys.a||keys.arrowleft,right:keys.d||keys.arrowright,down:keys.s||keys.arrowdown,jumpPressed:jumpQ,downPressed:downQ};
   jumpQ=false; downQ=false;
   const b=me.body;
-  if(!b.out){ if(step(b,inp,dt)) ko(b,true); meleeHits(b); }
-  if(dummy&&step(dummy,{},dt)) ko(dummy,false);
+  if(!b.out&&step(b,inp,dt)) ko(b,true);
+  clashes(now);
+  if(!b.out) meleeHits(b);
   for(const p of projs){
     p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
-    for(const t of targets()) if(Math.hypot(p.x-t.x,p.y-(t.y-26))<p.r+24){ const ch=CH[p.c]; sendHit(t,{dmg:ch.dmg,kb:ch.kb,dx:p.vx<0?-1:1}); p.life=0; break; }
+    if(!measuring(p.tap)) for(const t of targets()) if(Math.hypot(p.x-t.x,p.y-(t.y-26))<p.r+24){ const ch=CH[p.c]; sendHit(t,{...scaled(ch,p.tap),dx:p.vx<0?-1:1}); p.life=0; break; }
   }
   projs=projs.filter(p=>p.life>0);
   for(const [id,r] of remotes){
@@ -324,7 +415,6 @@ let use3d=(()=>{ try{ return localStorage.getItem('emgPosture.brawl3d')!=='0'; }
 function bodies3d(){
   const list=[];
   for(const [id,r] of remotes) if(!r.o) list.push({key:id,c:r.c,x:r.dx,y:r.dy,face:r.f,vx:r.vx||0,vy:r.vy||0,ground:Math.abs(r.vy||0)<1,inv:r.i?1:0,stun:r.st?1:0,atk:r.a?1:0,atkType:r.a||null,name:r.n,isMe:false,out:false});
-  if(dummy) list.push({key:'dummy',c:dummy.c,x:dummy.x,y:dummy.y,face:dummy.face,vx:dummy.vx,vy:dummy.vy,ground:dummy.ground,inv:dummy.inv,stun:dummy.stun,atk:dummy.atk,atkType:dummy.atkType,name:'Dummy',isMe:false,out:!!dummy.out});
   const m=me.body; list.push({key:'me',c:m.c,x:m.x,y:m.y,face:m.face,vx:m.vx,vy:m.vy,ground:m.ground,inv:m.inv,stun:m.stun,atk:m.atk,atkType:m.atkType,name:me.name||'You',isMe:true,out:m.out});
   return list;
 }
@@ -358,7 +448,6 @@ function draw(t,now){
   for(const r of remotes.values()){ if(r.o) continue;
     const fake={c:r.c,x:r.dx,y:r.dy,face:r.f,vx:r.vx,ground:Math.abs(r.vy)<1,inv:r.i?1:0,stun:r.st?1:0,atk:r.a?1:0,atkType:r.a||null};
     drawBody(g,fake,r.n,t,false); }
-  if(dummy) drawBody(g,dummy,'Dummy',t,false);
   if(!me.body.out) drawBody(g,me.body,me.name||'You',t,true);
   for(const f of fx){ g.globalAlpha=Math.max(0,f.life*2); g.fillStyle=f.color; ell(g,f.x,f.y,f.r,f.r); } g.globalAlpha=1;
   drawHud(g,t,now);
@@ -372,7 +461,6 @@ function drawHud(g,t,now){
     if(id===me.id) list.push({n:me.name||'You',c:me.c,d:me.body.dmg,s:me.body.stocks,o:me.body.out,me:true});
     else { const r=remotes.get(id); if(r) list.push({n:r.n,c:r.c,d:r.d,s:r.s,o:r.o}); }
   }
-  if(dummy) list.push({n:'Dummy',c:dummy.c,d:dummy.dmg,s:0,o:false});
   const pw=170, gap=12, x0=(VIEW.w-(list.length*pw+(list.length-1)*gap))/2;
   list.forEach((p,i)=>{
     const x=x0+i*(pw+gap), y=600;
@@ -386,7 +474,13 @@ function drawHud(g,t,now){
   const ready=EMG().tapReady(), flash=now-tapFlash<200;
   g.fillStyle=flash?'#3ecf8e':ready?'rgba(62,207,142,.25)':'rgba(255,255,255,.1)'; g.beginPath(); g.arc(28,28,10,0,Math.PI*2); g.fill();
   g.font='13px system-ui'; g.fillStyle=ready?'#c8f5df':'#aab2c0';
-  g.fillText(ready?'Foot tap ready: tap to attack':'Foot tap off: train the Foot tap model and connect a signal'+($('gKeyAtk').checked?' (J key works)':''),46,33);
+  g.fillText(ready?'Foot tap ready: tap to attack, tap harder to hit harder':'Foot tap off: train the Foot tap model and connect a signal'+($('gKeyAtk').checked?' (J key works)':''),46,33);
+  powerPops=powerPops.filter(p=>performance.now()-p.at<700);
+  const pop=powerPops[powerPops.length-1];
+  if(pop){ const pw=Math.max(0,Math.min(1,pop.tap.power)); g.save();
+    g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(46,44,220,14);
+    g.fillStyle=pw>0.75?'#ff5d5d':pw>0.4?'#f0c040':'#3ecf8e'; g.fillRect(46,44,220*pw,14);
+    g.fillStyle='#fff'; g.font='bold 15px system-ui'; g.textAlign='left'; g.fillText('POWER '+Math.round(pw*100)+'%',274,57); g.restore(); }
   // centre banners
   g.textAlign='center';
   if(phase==='countdown'){ g.font='bold 120px system-ui'; g.fillStyle='#fff'; g.fillText(String(Math.max(1,Math.ceil((phaseEnd-now)/1000))),VIEW.w/2,260); }
@@ -433,13 +527,13 @@ function markArena(){
 }
 function pickArena(id){
   if(phase!=='free'){ msg('You can change the arena after the match.',true); return; }
-  setArena(id); prefs(true); dummy=null;
-  me.body=spawnBody(me.c,A.spawn[0]);
+  setArena(id); prefs(true);
+  me.body=spawnBody(me.c);
   if(client?.connected){ client.publish(`${base}/c`,JSON.stringify({type:'arena',a:id,by:me.id,n:me.name}),{qos:1}); msg(`Arena set to ${A.name} for everyone in the room.`); }
 }
 function pick(id){
   if(phase!=='free'){ msg('You can change fighters after the match.',true); return; }
-  me.c=id; if(me.body) me.body.c=id; dummy=null; prefs(true); markPick();
+  me.c=id; if(me.body) me.body.c=id; prefs(true); markPick();
 }
 function isTyping(e){ const t=e.target; return (t instanceof HTMLInputElement&&t.type!=='checkbox')||t instanceof HTMLSelectElement||t instanceof HTMLTextAreaElement; }
 window.addEventListener('keydown',e=>{
@@ -455,7 +549,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
-window.addEventListener('emgtap',()=>{ tapFlash=performance.now(); if(EMG().activeTab()==='tabGame') doAttack(); });
+window.addEventListener('emgtap',e=>{ tapFlash=performance.now(); if(EMG().activeTab()==='tabGame') doAttack(e.detail); });
 
 function init(){
   prefs(); buildRoster(); buildArenas();
@@ -472,9 +566,9 @@ function init(){
   };
   const v3=$('gView3d'); if(v3){ v3.checked=use3d; v3.onchange=()=>{ use3d=v3.checked; try{ localStorage.setItem('emgPosture.brawl3d',use3d?'1':'0'); }catch{} }; }
   me.name=$('gName').value.trim().slice(0,16);
-  me.body=spawnBody(me.c,A.spawn[0]);
+  me.body=spawnBody(me.c);
   requestAnimationFrame(loop);
 }
 init();
-window.TapBrawl={ROSTER,ARENAS,step,applyHit,spawnBody,doAttack,pickArena,_state:()=>({me,dummy,projs,phase,remotes,arena:A})}; // for testing
+window.TapBrawl={ROSTER,ARENAS,step,applyHit,spawnBody,spawnSpots,matchSpot,doAttack,pickArena,_state:()=>({me,projs,phase,remotes,arena:A})}; // for testing
 })();
