@@ -237,3 +237,5 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
   owner's computer). They are marked `demo:true`, the page says they did not learn from real muscle, and a warning
   shows when a real sensor connects. With them, `startAutoDemo()` runs the demo signal and `AUTO_DEMO_STATE` picks the
   signal per tab (quiet on games and eyes). Replace with real models when the owner exports a backup (no `--demo`).
+
+- Sky Race sits in the **Foot tap** menu group (owner's request). Each `emgtap` adds to `tapDrive` (`tapBoost`), which drains in about 3 s and feeds `myFlex`; off in keyboard-only mode, with `rTapBoost` unchecked, or when taps take photos. Flex still works too.

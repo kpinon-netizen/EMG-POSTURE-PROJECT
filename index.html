@@ -317,10 +317,10 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div class="group"><span>Foot tap</span><div>
       <button data-tab="tabTap" aria-selected="false">Train &amp; Test</button>
       <button data-tab="tabGame" aria-selected="false">Tap Brawl</button>
+      <button data-tab="tabRace" aria-selected="false">Sky Race</button>
     </div></div>
     <div class="group"><span>Flex intensity</span><div>
       <button data-tab="tabFlex" aria-selected="false">Train &amp; Test</button>
-      <button data-tab="tabRace" aria-selected="false">Sky Race</button>
     </div></div>
     <div class="group"><span>Eyes</span><div>
       <button data-tab="tabEyes" aria-selected="false">Eye control</button>
@@ -772,6 +772,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
       <label>Weather <select id="rWeather" style="width:150px"><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label>
       <label>Bird size (city maps) <select id="rBirdSize" style="width:150px"><option value="0.35">Tiny</option><option value="0.55" selected>Small</option><option value="0.8">Medium</option><option value="1.2">Large</option></select></label>
     </div>
+    <label>Foot tap speeds you up <input id="rTapBoost" type="checkbox" checked></label>
     <div class="row"><button id="rCalFlex">Calibrate flex in the game (F)</button></div>
     <label>Sound <input id="rSound" type="checkbox" checked></label>
     <label>Invert up/down <input id="rInvert" type="checkbox"></label>
@@ -806,6 +807,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div class="small" style="line-height:1.7">
       <b>Keyboard:</b> ← / → or A / D turn · ↑ / ↓ or W / S climb / dive · Space boost (race) or flap (travel) · B makes your bird call (hold for long calls, Shift / Ctrl change the pitch, or click the view)<br>
       <b>Eyes:</b> look left or right of the centre to turn, above or below it to climb or dive. Look at the middle to fly straight.<br>
+      <b>Foot tap:</b> each tap speeds you up and the boost fades, so keep tapping to stay fast. Train the Foot tap model first (the demo has one).<br>
       <b style="color:var(--stand)">Flex your calf:</b> harder flex = faster. In a race it boosts; in travel it flaps (relax to glide).<br>
       C : change camera · H : hide the HUD · P : take a photo · G : fullscreen · O : menu · F : calibrate flex · V : re-center gaze<br>
       <b>Your bird:</b> pick one of 21 species from the lectures. Tap B for a short sound, hold it for a longer one. The condor's sound is an imitation.<br>

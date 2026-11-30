@@ -182,7 +182,7 @@ function prefs(save){
   const k='emgPosture.race';
   if(save){ try{ localStorage.setItem(k,JSON.stringify({id:me.id,name:$('rName').value,room:$('rRoom').value,c:me.c,k:me.course,laps:$('rLaps').value,bots:$('rBots').value,
     kb:$('rKeyBoost').checked,as:$('rAssist').checked,inv:$('rInvert').checked,q:$('rQuality').value,
-    md:mode,ct:ctrl,es:$('rEyeSens').value,snd:$('rSound').checked,tp:$('rTapPhoto').checked})); }catch{} return; }
+    md:mode,ct:ctrl,es:$('rEyeSens').value,snd:$('rSound').checked,tp:$('rTapPhoto').checked,tb:$('rTapBoost').checked})); }catch{} return; }
   let p={}; try{ p=JSON.parse(localStorage.getItem(k)||'{}'); }catch{}
   me.id=typeof p.id==='string'&&/^[A-Z0-9]{6,12}$/.test(p.id)?p.id:EMG().randCode(10); me.c=BD[p.c]?p.c:'mockingbird'; me.course=CO[p.k]?p.k:'coast';
   $('rName').value=p.name||EMG().name()||''; $('rRoom').value=p.room||('RACE-'+EMG().randCode(6));
@@ -191,7 +191,7 @@ function prefs(save){
   if(QUAL[p.q]) $('rQuality').value=p.q;
   if(p.md==='travel'||p.md==='race') mode=p.md; if(['all','kb','eyes'].includes(p.ct)) ctrl=p.ct;
   $('rMode').value=mode; $('rControl').value=ctrl; if(p.es) $('rEyeSens').value=p.es;
-  if(p.snd!=null) $('rSound').checked=!!p.snd; if(p.tp!=null) $('rTapPhoto').checked=!!p.tp;
+  if(p.snd!=null) $('rSound').checked=!!p.snd; if(p.tp!=null) $('rTapPhoto').checked=!!p.tp; if(p.tb!=null) $('rTapBoost').checked=!!p.tb;
   prefs(true);
 }
 
@@ -847,6 +847,10 @@ function botInput(r,t,leader){
 }
 
 /* ---------- my input ---------- */
+/* Foot taps speed you up: each tap adds to a boost that drains away (about 3 seconds from full), so keep tapping to stay
+   fast. A harder tap adds a little more. */
+let tapDrive=0, tapShown=0;
+function tapBoost(power){ tapDrive=Math.min(1,tapDrive+0.3+0.25*clamp(power??0.5,0,1)); }
 function myFlex(dt){
   const f=EMG().flex?EMG().flex():null; let L=0, src='none';
   if(f&&f.ready&&f.level!=null){ L=f.level; src=f.method==='rms'?'RMS curve':'ML'; }
@@ -854,6 +858,8 @@ function myFlex(dt){
   const kb=(ctrl==='kb'||(ctrl==='all'&&(mode==='travel'||$('rKeyBoost').checked)))&&keys[' '];
   kbRamp=kb?Math.min(1,kbRamp+dt*1.6):Math.max(0,kbRamp-dt*4);
   if(kbRamp>L){ L=kbRamp; src='keyboard'; }
+  tapDrive=Math.max(0,tapDrive-dt*0.32); tapShown+=(tapDrive-tapShown)*(1-Math.exp(-dt*9)); // eased in, so a tap doesn't jolt the view
+  if(ctrl!=='kb'&&tapShown>0.02&&tapShown>L){ L=tapShown; src='foot tap'; }
   const hf=handFlex(); if(hf>L){ L=hf; src='hand'; }
   return {L,src,ready:!!f?.ready,trained:!!f?.trained};
 }
@@ -3549,7 +3555,7 @@ function init(){
   { const hp=new URLSearchParams(location.hash.slice(1)); const sr=hp.get('sr'); if(sr&&/^[A-Za-z0-9_-]{4,40}$/.test(sr)){ $('rRoom').value=sr; const kc=hp.get('course'); if(CO[kc]) me.course=kc; if(hp.get('mode')==='travel') setTimeout(()=>{ try{ setMode('travel'); }catch{} },0); msg('Invite loaded: room '+sr+'. Enter your name and press Join to fly together.'); if($('rName').value.trim()) setTimeout(()=>{ try{ join(); }catch{} },800); } }
   $('rCopy').onclick=()=>navigator.clipboard.writeText($('rRoom').value).then(()=>msg('Room code copied. Send it to the people you want to race.'),()=>msg('Copy failed. Select the code and copy it by hand.',true));
   $('rName').onchange=()=>{ me.name=$('rName').value.trim().slice(0,16); prefs(true); };
-  for(const id of ['rLaps','rBots','rKeyBoost','rAssist','rInvert','rQuality','rEyeSens','rSound','rTapPhoto']) $(id).addEventListener('change',()=>prefs(true));
+  for(const id of ['rLaps','rBots','rKeyBoost','rAssist','rInvert','rQuality','rEyeSens','rSound','rTapPhoto','rTapBoost']) $(id).addEventListener('change',()=>prefs(true));
   try{ const v=+localStorage.getItem('emgPosture.birdView'); if(v>=0&&v<4) camMode=v; const sp=localStorage.getItem('emgPosture.flightSpeed'); if(sp) $('rSpeed').value=sp; }catch{}
   $('rView').value=String(camMode);
   $('rView').onchange=()=>{ setView(+$('rView').value); $('rView').blur(); };
@@ -3572,7 +3578,7 @@ function init(){
   try{ $('rGazeDot').checked=localStorage.getItem('emgPosture.gazeDot')!=='0'; }catch{}
   $('rGazeDot').onchange=()=>{ try{ localStorage.setItem('emgPosture.gazeDot',$('rGazeDot').checked?'1':'0'); }catch{} };
   $('rEyeCal').onclick=()=>{ const E=window.EyeControl; if(!E?.running()){ msg('Start eye tracking first.',true); return; } E.calibrate(); };
-  window.addEventListener('emgtap',()=>{ if(EMG().activeTab()!=='tabRace') return; if(!menuOpen&&menuAvail()&&gazeInHot()){ openMenu(); return; } if(menuOpen) return; if(mode==='travel'&&$('rTapPhoto').checked&&!window.EyeControl?.calibrating?.()) takePhoto(); });
+  window.addEventListener('emgtap',e=>{ if(EMG().activeTab()!=='tabRace') return; if(!menuOpen&&menuAvail()&&gazeInHot()){ openMenu(); return; } if(menuOpen) return; if(ctrl!=='kb'&&$('rTapBoost').checked&&!(mode==='travel'&&$('rTapPhoto').checked)) tapBoost(e.detail?.power); if(mode==='travel'&&$('rTapPhoto').checked&&!window.EyeControl?.calibrating?.()) takePhoto(); });
   $('rWrap').addEventListener('pointerdown',audioInit);
   $('rWrap').addEventListener('pointerdown',e=>{ if(mode==='travel'&&e.button===0&&!e.target.closest('button,#rMenu')) interactCall(0.8,false); }); // click the view to call
   const bs=$('rBirdSize'); if(bs){ try{ const v=localStorage.getItem('emgPosture.birdSize'); if(v&&[...bs.options].some(o=>o.value===v)) bs.value=v; }catch{}
