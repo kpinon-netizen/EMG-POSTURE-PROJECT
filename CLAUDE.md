@@ -232,3 +232,8 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
   recordings, and **never ship a model trained on the demo signal** as if it were real.
 - `loadBuiltIn()` uses each one only if the browser has no model of its own; `builtin` models are never saved to
   localStorage.
+
+- **Current built-in file = demo models** (owner asked for no setup; no real recordings or models were found on the
+  owner's computer). They are marked `demo:true`, the page says they did not learn from real muscle, and a warning
+  shows when a real sensor connects. With them, `startAutoDemo()` runs the demo signal and `AUTO_DEMO_STATE` picks the
+  signal per tab (quiet on games and eyes). Replace with real models when the owner exports a backup (no `--demo`).

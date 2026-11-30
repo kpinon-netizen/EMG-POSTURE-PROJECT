@@ -1091,7 +1091,7 @@ function serialLine(ln){
 }
 function rawReport(){
   if(port&&keepReading){
-    if(RAW.n) srcMsg(`Receiving from the board. Raw pin readings in the last second: ${RAW.min} to ${RAW.max} (scale 0–4095).`);
+    if(RAW.n) srcMsg(`Receiving from the board. Raw pin readings in the last second: ${RAW.min} to ${RAW.max} (scale 0–4095).${demoModelActive()?' '+DEMO_WARNING:''}`,demoModelActive());
     else srcMsg('Port is open, but no readings are arriving. Check that the EMG sketch is on the board. '+(RAW.text?'Last text from the board: '+RAW.text:'The board has sent no text.'),true);
   }
   RAW.n=0; RAW.min=Infinity; RAW.max=-Infinity;
@@ -1103,6 +1103,7 @@ async function connect(){
   stopDemo(); wifiDisconnect(); RAW.n=0; RAW.text=''; keepReading=true; setConn('ESP32 connected',true);
   $('btnConnect').disabled=true; $('btnDisconnect').disabled=false;
   srcMsg('Port open. Waiting for readings…');
+  if(demoModelActive()) setTimeout(()=>srcMsg(DEMO_WARNING,true),2500);
   const dec=new TextDecoderStream();
   readClosed=port.readable.pipeTo(dec.writable).catch(()=>{});
   reader=dec.readable.getReader();
@@ -1152,7 +1153,7 @@ function wifiMessage(bytes){
   if(m.fs!==cfg.fs){ WF.last=0; WF.seq=null; setConn('Wi-Fi: wrong sample rate',false); wifiSay(`The board sends ${m.fs} samples per second. Set Sample rate to ${m.fs} in Signal processing, then Apply.`,true); return; }
   if(WF.seq!==null){ const gap=(m.seq-WF.seq-1)>>>0; if(gap>0&&gap<600) WF.lost+=gap; }
   WF.seq=m.seq; WF.got++;
-  if(!WF.last) setConn('ESP32 on Wi-Fi',true);
+  if(!WF.last){ setConn('ESP32 on Wi-Fi',true); if(demoModelActive()) srcMsg(DEMO_WARNING,true); }
   WF.last=performance.now();
   for(const x of m.samples){ RAW.n++; RAW.min=Math.min(RAW.min,x); RAW.max=Math.max(RAW.max,x); processSample(x); }
 }
@@ -2510,12 +2511,13 @@ setInterval(()=>{
 
 
 /* ---------------- Tabs ---------------- */
-let activeTab='tabTrain';
+let activeTab='tabTrain', autoDemoReady=false;
 function showTab(id){
   if(!$(id)) id='tabTrain'; activeTab=id;
   document.querySelectorAll('main.tab').forEach(m=>m.hidden=m.id!==id);
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
   try{ localStorage.setItem('emgPosture.tab',id); }catch{}
+  if(autoDemoReady) autoDemoFor(id);
 }
 
 function frame(){
@@ -2645,18 +2647,39 @@ try{ if(!localStorage.getItem('emgPosture.flexRange3')){ if($('xLo').value==='23
 restoreFromStorage();
 shPrefs(); tapRestore(); flexRestore();
 loadBuiltIn();
+const demoModelActive=()=>Boolean(model?.demo||TAP.model?.demo||FLEX.model?.demo);
+const DEMO_WARNING='A demo model (trained on simulated data) is still loaded. Train your own for this sensor: its results are not meaningful.';
 /* Models that ship with the website (default-models.js). Each is used only if this browser has none of its own. */
 function loadBuiltIn(){
   const D=window.EMG_DEFAULT_MODELS; if(!D) return;
   const copy=m=>m&&Object.assign(JSON.parse(JSON.stringify(m)),{builtin:true});
-  const note='Built-in model loaded: you can test without training. It learned from one person’s setup, so train your own if results look wrong.';
+  const noteFor=m=>m?.demo?'Ready to try, no training needed: a simulated signal is running with a demo model. The model did not learn from real muscle. For your own sensor, connect it and train.'
+    :'Built-in model loaded: you can test without training. It learned from one person’s setup, so train your own if results look wrong.';
   const own=model||TAP.model||FLEX.model; // never change the settings your own models were made with
-  if(!model&&D.posture){ try{ if(own&&keyOf(D.posture.cfg)!==cfgKey()) throw new Error('made with other settings'); useModel(copy(D.posture),true); $('predOn').checked=true; $('trainMsg').textContent=note; }catch(e){ console.warn('Built-in posture model not used:',e.message); } }
+  if(!model&&D.posture){ try{ if(own&&keyOf(D.posture.cfg)!==cfgKey()) throw new Error('made with other settings'); useModel(copy(D.posture),true); $('predOn').checked=true; $('trainMsg').textContent=noteFor(D.posture); }catch(e){ console.warn('Built-in posture model not used:',e.message); } }
   const first=D.tap||D.flex;
   if(!own&&!model&&first?.cfg){ for(const k of ['fs','mid','lo','hi','notch','N']) $(k).value=first.cfg[k]; applyConfig(); }
-  if(!TAP.model&&D.tap?.cfg&&Array.isArray(D.tap.w)){ TAP.model=copy(D.tap); TAP.model.key=keyOf(TAP.model.cfg); tapShowInfo(); $('kTrainMsg').textContent=note; }
-  if(!FLEX.model&&D.flex?.cfg&&Array.isArray(D.flex.w)&&D.flex.curve){ FLEX.model=copy(D.flex); FLEX.model.key=keyOf(FLEX.model.cfg); flexShowInfo(); $('xTrainMsg').textContent=note; }
+  if(!TAP.model&&D.tap?.cfg&&Array.isArray(D.tap.w)){ TAP.model=copy(D.tap); TAP.model.key=keyOf(TAP.model.cfg); tapShowInfo(); $('kTrainMsg').textContent=noteFor(D.tap); }
+  if(!FLEX.model&&D.flex?.cfg&&Array.isArray(D.flex.w)&&D.flex.curve){ FLEX.model=copy(D.flex); FLEX.model.key=keyOf(FLEX.model.cfg); flexShowInfo(); $('xTrainMsg').textContent=noteFor(D.flex); }
 }
+/* Ready without any setup: when this browser has no models of its own, the demo signal starts by itself and plays what
+   the open tab needs. It is quiet on the games and eye control, so nothing attacks, boosts or clicks on its own.
+   Pressing a demo button yourself, or connecting a real sensor, takes over. */
+let autoDemo=false;
+const AUTO_DEMO_STATE={tabTrain:'standing',tabShare:'standing',tabTap:'tapping',tabFlex:'flex',tabGame:'lying',tabRace:'lying',tabEyes:'lying'};
+function autoDemoFor(tab){
+  if(!autoDemo||!demoTimer) return;
+  const state=AUTO_DEMO_STATE[tab]||'lying';
+  if(state==='flex') $('demoFlex').value=50;
+  setDemoState(state);
+}
+function startAutoDemo(){
+  if(!demoModelActive()||port||wifiLink||demoTimer) return;
+  autoDemo=true; startDemo();
+  if($('gKeyAtk')) $('gKeyAtk').checked=true; // Tap Brawl can be played right away with the J key
+  autoDemoFor(activeTab);
+}
+document.querySelectorAll('.demo-states button, #demoCtl button, #demoFlex, #btnDemo').forEach(b=>b.addEventListener('pointerdown',()=>{ autoDemo=false; }));
 /* auto-save while a take is being recorded, and when the tab is hidden or closed, so no recording is lost */
 setInterval(()=>{ if(recording) persistData(); if(TAP.rec) tapPersistData(); if(FLEX.rec) flexPersistData(); },4000);
 const flushAll=()=>{ if(dataset.length) persistData(); if(model&&!model.builtin) saveLS(LS_MODEL,model); if(TAP.dataset.length) tapPersistData(); if(TAP.model) tapPersistModel(); if(FLEX.dataset.length) flexPersistData(); if(FLEX.model) flexPersistModel(); saveSettings(); };
@@ -2669,6 +2692,7 @@ $('restoreIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value='';
 try{ showTab(localStorage.getItem('emgPosture.tab')||'tabTrain'); }catch{ showTab('tabTrain'); }
 // The header wraps to different heights, so the pinned graphs on Record & Train read its real height.
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
+window.addEventListener('load',()=>{ autoDemoReady=true; startAutoDemo(); }); // after the games have set themselves up
 window.EMG={loadMqtt,randCode,css,broker:()=>$('shBroker').value.trim(),name:()=>$('shName').value.trim(),
   tapReady:()=>!!(TAP.model&&TAP.model.key===cfgKey()&&(port||wifiLink||demoTimer)),activeTab:()=>activeTab,
   flex:()=>({ready:flexReady(),level:flexReady()?FLEX.level:null,method:$('xMethod').value,trained:!!FLEX.model}),

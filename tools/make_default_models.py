@@ -1,4 +1,5 @@
-"""Turns a "Back up all training" file into default-models.js.   python tools/make_default_models.py backup.json
+"""Turns a "Back up all training" file into default-models.js.   python tools/make_default_models.py backup.json [--demo]
+--demo marks models trained on the simulated demo signal, so the website says so.
 Copies only the three trained models. Recordings, settings, eye calibration and names are left out."""
 import json, sys
 from pathlib import Path
@@ -12,6 +13,9 @@ for name, key in [('posture', 'emgPosture.model'), ('tap', 'emgPosture.tapModel'
     if model:
         model.pop('builtin', None)
         model.pop('key', None)
+        model.pop('demo', None)
+        if '--demo' in sys.argv:
+            model['demo'] = True
         out[name] = model
         print(f"{name:8} trained {model.get('trained', 'date unknown')}")
     else:
