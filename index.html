@@ -210,6 +210,7 @@ header{gap:10px 18px;padding:10px 22px}
 .logo{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:linear-gradient(150deg,#52a578,#2d7a53 55%,#1d5539);box-shadow:0 6px 16px -7px rgba(45,122,83,.8);flex:none}
 header .brand h1{font-size:21px;line-height:1.15;margin:0;letter-spacing:-.015em}
 header .brand h1::before{content:none}
+.byline{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.35}
 .status{display:flex;align-items:center;margin-top:2px;white-space:nowrap}
 .status .pill{background:none;border:0;border-radius:0;padding:0;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:0}
 .status .pill+.pill::before{content:"·";margin:0 7px;color:#b9b5a3}
@@ -223,10 +224,19 @@ header .brand h1::before{content:none}
 #fwBox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:11px;padding:8px 11px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;user-select:none}
 #fwBox>summary::-webkit-details-marker{display:none}
 #fwBox>summary:hover,#fwBox[open]>summary{background:#eef3ea;color:var(--text)}
+#wfBox{position:relative}
+#wfBox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:11px;padding:8px 11px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;user-select:none}
+#wfBox>summary::-webkit-details-marker{display:none}
+#wfBox>summary:hover,#wfBox[open]>summary{background:#eef3ea;color:var(--text)}
+#wfBox .fw-pop{max-height:calc(100vh - 130px);overflow-y:auto}
+#wfBox input{width:170px;min-width:0}
+/* one header row on laptop screens: tighter buttons and tabs */
+@media(min-width:901px) and (max-width:1700px){header{gap:10px 12px;padding-left:18px;padding-right:18px}header .device{padding-left:10px;gap:0}header .device>button,header .device #fwBox>summary,header .device #wfBox>summary{padding-left:8px;padding-right:8px;font-size:12.5px}header .device>button.guide-btn{padding-left:8px;padding-right:8px}header nav.tabs button{padding-left:8px;padding-right:8px;font-size:12.5px}header nav.tabs .group{padding-left:5px;padding-right:5px}header .brand h1{font-size:19px}header .brand{gap:9px}}
+.wf-setup>summary{cursor:pointer;font-size:13px;font-weight:600;margin:8px 0}
 .fw-pop{position:absolute;left:0;top:calc(100% + 8px);z-index:60;width:min(340px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;box-shadow:var(--shadow)}
 .device>button.guide-btn{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:none;box-shadow:none;color:var(--muted);font-weight:500;padding:8px 11px}
 .device>button.guide-btn:hover:not(:disabled){background:#eef3ea;color:var(--text);border-color:transparent;box-shadow:none}
-@media(max-width:700px){.device{border-left:0;padding-left:0}.fw-pop{left:auto;right:0}}
+@media(max-width:700px){.device{border-left:0;padding-left:0;flex-wrap:wrap}.fw-pop{left:auto;right:0}}
 /* top-right menu: one quiet bar, four labelled groups separated by thin lines; colour only marks where you are */
 nav.tabs{gap:0;align-items:stretch;justify-content:flex-end;padding:6px 4px;background:#fff;border:1px solid #e8e5d8;border-radius:16px}
 nav.tabs .group{--g:#2d7a53;--gs:#eef6f0;display:flex;flex-direction:column;gap:3px;padding:0 8px;border:0;border-left:1px solid #ece9dd;border-radius:0;background:none;box-shadow:none}
@@ -247,6 +257,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
 .vs.three{grid-template-columns:repeat(3,1fr)}
 @media(max-width:1100px){.vs.three{grid-template-columns:1fr}}
 </style>
+<script src="default-models.js"></script>
 </head>
 <body>
 <header>
@@ -254,6 +265,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-6 3.5 13L15 7l2 5h5"/></svg></span>
     <div class="brand-text">
       <h1>EMG Posture Lab</h1>
+      <div class="byline">Pinon, Kier Carlo · Din, Iman</div>
       <div class="status">
         <span class="pill" id="connPill">Disconnected</span>
         <span class="pill" id="fsPill">0 samples/s</span>
@@ -275,6 +287,24 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
       </esp-web-install-button></div>
       <div class="msg" id="fwMsg"></div>
       <div class="msg">If it cannot connect: hold BOOT, tap RESET, release BOOT, then try again. When it finishes, press RESET and click Connect ESP32.</div>
+      </div>
+    </details>
+    <details id="wfBox">
+      <summary title="Get the signal from the ESP32 over Wi-Fi" aria-label="Wi-Fi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.8a10 10 0 0 1 13 0M9 16.4a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/></svg><span>Wi-Fi</span></summary>
+      <div class="fw-pop">
+      <div class="msg">Get the signal without a data cable. The board needs the <b>Wi-Fi sketch</b> (<code>esp32_emg_wifi</code>, upload with Arduino IDE).</div>
+      <label>Device code <input id="wfCode" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button type="button" class="primary" id="wfConnect">Connect over Wi-Fi</button><button type="button" id="wfDisconnect" disabled>Disconnect</button></div>
+      <div class="msg" id="wfMsg" role="status">Use the same device code the board was set up with.</div>
+      <details class="wf-setup">
+        <summary>Set up the board (once, over USB)</summary>
+        <div class="msg">First click <b>Connect ESP32</b> with the USB cable in. 2.4 GHz networks only; a phone hotspot works.</div>
+        <label>Network name <input id="wfSsid" maxlength="32" autocomplete="off" spellcheck="false"></label>
+        <label>Password <input id="wfPass" type="password" maxlength="63" autocomplete="off"></label>
+        <div class="row"><button type="button" id="wfSend">Send to board</button><button type="button" id="wfForget">Forget on board</button></div>
+        <div class="msg" id="wfSetupMsg" role="status">The password goes only to your board, over the USB cable. This page doesn't save it.</div>
+      </details>
+      <div class="msg">This uses a free public MQTT server. Anyone who has your device code can read the signal or send fake data, so keep it private. USB responds faster, so use it for the games if Wi-Fi feels late.</div>
       </div>
     </details>
     <button type="button" id="btnGuide" class="guide-btn" title="Download the PDF guide: wiring the ESP32, MyoWare or op-amp circuit, and getting started"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>Instructions PDF</span></button>
@@ -332,6 +362,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>FFT window <select id="N"><option value="256">256 samples</option><option value="512" selected>512 samples</option><option value="1024">1024 samples</option></select></label>
     <div class="row"><button id="btnApply">Apply</button></div>
     <div class="msg" id="cfgMsg"></div>
+    <div class="msg">The band-pass keeps muscle frequencies and the notch removes mains hum. Recordings and models only work with the settings they were made with.</div>
   </section>
 
   <section class="panel">
@@ -530,10 +561,12 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div class="small" id="kModelInfo">No tap model yet</div>
     <label>Smoothing (windows) <input id="kSmooth" type="number" value="2" min="1"></label>
     <label>Game attacks use <select id="kMethod" style="width:130px"><option value="ml">ML</option><option value="fft">FFT rule</option></select></label>
+    <div class="msg">Training builds two detectors, ML and an FFT rule. Pick which one controls game attacks. More smoothing is steadier but slower.</div>
     <div class="msg" id="kTrainMsg"></div>
   </section>
   <section class="panel">
     <h2>3 · Live test</h2>
+    <div class="msg">The page tells you when to tap and when to stay still, then compares both detectors. Transition time doesn't count toward accuracy.</div>
     <label>Rounds <input id="kRounds" type="number" value="3" min="1"></label>
     <label>Seconds per step <input id="kDur" type="number" value="15" min="5"></label>
     <label>Transition time (s) <input id="kSettle" type="number" value="2" min="0"></label>
@@ -563,6 +596,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div style="flex-basis:100%">
       <label>Power starts at (× resting level) <input id="kThresh" type="number" value="3" min="1.5" max="10" step="0.5"></label>
       <div class="row"><button id="kPowerCal">Set my hardest tap (5 s)</button></div>
+      <div class="small">A tap counts from this many times your resting level. Set your hardest tap to mark full power.</div>
       <div class="msg" id="kPowerMsg"></div>
     </div>
   </div>
@@ -607,6 +641,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>Game boost uses <select id="xMethod" style="width:130px"><option value="ml">ML (ridge)</option><option value="rms">RMS curve</option><option value="fft">FFT curve</option></select></label>
     <label>Smoothing (s) <input id="xTau" type="number" value="0.2" min="0" step="0.05"></label>
     <label>Dead zone (%) <input id="xDead" type="number" value="8" min="0" max="50"></label>
+    <div class="small">ML uses all features, the RMS curve uses signal strength and the FFT curve uses one frequency feature. More smoothing is steadier but slower. Readings inside the dead zone show as 0%.</div>
     <div class="small" style="margin-top:10px">Training already maps your relaxed muscle to 0% and your hardest flex to 100%. <b>Adjust range</b> only if that drifts later (electrodes moved, tired muscle).</div>
     <div class="row"><button id="xFitRange">Fit my relaxed &amp; max (about 10 s)</button><button id="xRangeReset">Reset</button></div>
     <label>This reading shows as 0% <input id="xLo" type="number" value="0" min="0" max="90"></label>
@@ -677,6 +712,9 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>3D view <input id="gView3d" type="checkbox" checked></label>
     <div class="msg" id="gMsg">You can practice right away. Join an arena to fight friends who use the same room code.</div>
   </section>
+</aside>
+<section>
+  <div class="panel" id="gameWrap" style="padding:8px"><canvas id="gameGL"></canvas><canvas id="gameCanvas" style="aspect-ratio:16/9"></canvas><button id="gFull" data-fs="gameWrap" class="fs-btn">Fullscreen</button></div>
   <section class="panel">
     <h2>How to play</h2>
     <div class="small" style="line-height:1.7">
@@ -687,9 +725,6 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
       Hits raise the target's damage %. Higher damage means they fly farther. Knock opponents past the edge of the screen. Each player has 3 lives.
     </div>
   </section>
-</aside>
-<section>
-  <div class="panel" id="gameWrap" style="padding:8px"><canvas id="gameGL"></canvas><canvas id="gameCanvas" style="aspect-ratio:16/9"></canvas><button id="gFull" data-fs="gameWrap" class="fs-btn">Fullscreen</button></div>
 </section>
 </main>
 <main id="tabRace" class="tab" hidden>
@@ -757,13 +792,25 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <h2>Travel journal</h2>
     <div id="rJournal" class="small" style="line-height:1.6"></div>
   </section>
+</aside>
+<section>
+  <div class="panel race-wrap" id="rWrap"><canvas id="raceCanvas"></canvas><canvas id="raceHud"></canvas><button id="rFull">Fullscreen (G)</button><button id="rMenuBtn" class="eye-target" title="Menu (O)">&#9776; Menu</button>
+    <div id="rMenu" hidden><div class="rm-grid">
+      <button id="rmResume" class="primary">Resume</button><button id="rmExit">Exit fullscreen</button><button id="rmCam">Camera</button><button id="rmMission">Mission</button>
+      <button id="rmTod">Time of day</button><button id="rmWx">Weather</button><button id="rmEyeCal">Calibrate eyes</button><button id="rmCenter">Re-center gaze</button>
+      <button id="rmHand">Hand gestures</button><button id="rmFlex">Calibrate flex</button><button id="rmCall">Bird call</button><button id="rmPhoto">Photo</button>
+      <button id="rmSound">Sound</button><button id="rmHud">HUD</button><button id="rmAuto">Eye dwell</button><button id="rmNeutral">Hand neutral</button>
+    </div></div></div>
   <section class="panel">
     <h2>How to play</h2>
     <div class="small" style="line-height:1.7">
       <b>Keyboard:</b> ← / → or A / D turn · ↑ / ↓ or W / S climb / dive · Space boost (race) or flap (travel) · B makes your bird call (hold for long calls, Shift / Ctrl change the pitch, or click the view)<br>
       <b>Eyes:</b> look left or right of the centre to turn, above or below it to climb or dive. Look at the middle to fly straight.<br>
       <b style="color:var(--stand)">Flex your calf:</b> harder flex = faster. In a race it boosts; in travel it flaps (relax to glide).<br>
-      C : change camera · H : hide the HUD · P : take a photo
+      C : change camera · H : hide the HUD · P : take a photo · G : fullscreen · O : menu · F : calibrate flex · V : re-center gaze<br>
+      <b>Your bird:</b> pick one of 21 species from the lectures. Tap B for a short sound, hold it for a longer one. The condor's sound is an imitation.<br>
+      <b>Song box:</b> when your bird calls, the right side shows its Fourier transform: the frequencies now on top, and over time (sonogram) below.<br>
+      <b>View:</b> behind the bird, bird's-eye, wide or side.
     </div>
     <div class="small" id="rHelpRace" style="line-height:1.7;margin-top:8px">
       <b>Rocket start:</b> hold a 45–75% flex when GO appears. Flexing too hard stalls you.<br>
@@ -774,18 +821,10 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div class="small" id="rHelpTravel" style="line-height:1.7;margin-top:8px" hidden>
       No timer, no rivals. Fly anywhere and find the hidden places (gold ◆ on the compass and map).<br>
       Diving gains speed and climbing costs speed, like a real bird. Shimmering columns are warm rising air: circle in them to climb without flapping.<br>
+      <b>Hand gestures (optional):</b> open hand = flap, fist = glide. With Steer + flap, move your hand to steer. Pinch for a bird call. N : set neutral.<br>
       R : back to the start
     </div>
   </section>
-</aside>
-<section>
-  <div class="panel race-wrap" id="rWrap"><canvas id="raceCanvas"></canvas><canvas id="raceHud"></canvas><button id="rFull">Fullscreen (G)</button><button id="rMenuBtn" class="eye-target" title="Menu (O)">&#9776; Menu</button>
-    <div id="rMenu" hidden><div class="rm-grid">
-      <button id="rmResume" class="primary">Resume</button><button id="rmExit">Exit fullscreen</button><button id="rmCam">Camera</button><button id="rmMission">Mission</button>
-      <button id="rmTod">Time of day</button><button id="rmWx">Weather</button><button id="rmEyeCal">Calibrate eyes</button><button id="rmCenter">Re-center gaze</button>
-      <button id="rmHand">Hand gestures</button><button id="rmFlex">Calibrate flex</button><button id="rmCall">Bird call</button><button id="rmPhoto">Photo</button>
-      <button id="rmSound">Sound</button><button id="rmHud">HUD</button><button id="rmAuto">Eye dwell</button><button id="rmNeutral">Hand neutral</button>
-    </div></div></div>
 </section>
 </main>
 
@@ -813,19 +852,6 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div class="small" id="eyQuality" style="margin-top:4px"></div>
   </section>
   <section class="panel">
-    <h2>Calibration memory</h2>
-    <div class="msg">Each person's calibration is kept under their name, so they can pick it again and just do a quick touch-up. Every calibration is also logged with its accuracy, light and face distance. Calibrations from the older eye tracker can't be reused: calibrate once more.</div>
-    <div class="small" id="eyWho"></div>
-    <label>Person <select id="eyProf"></select></label>
-    <div class="row">
-      <button id="eyProfNew">New person…</button>
-      <button id="eyProfSave">Save now</button>
-      <button id="eyProfDel">Delete</button>
-      <button id="eyLogCsv">Download log (CSV)</button>
-    </div>
-    <div class="small" id="eyHist" style="margin-top:6px"></div>
-  </section>
-  <section class="panel">
     <h2>3 · Control</h2>
     <label>Show gaze cursor <input id="eyCursorOn" type="checkbox" checked></label>
     <label>Foot tap clicks where I look <input id="eyClick" type="checkbox" checked></label>
@@ -838,6 +864,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>Smoothing (higher = steadier, slower) <input id="eySmooth" type="number" value="4" min="1" max="20"></label>
     <label>Correct drift from my clicks <input id="eyLearn" type="checkbox" checked></label>
     <label>K key also clicks (testing) <input id="eyKey" type="checkbox"></label>
+    <div class="msg">Region select picks a button inside the area you look at. Dwell clicks when you hold your gaze, with no foot tap needed.</div>
     <div class="msg">Eye clicks work on every tab except Tap Brawl, where a foot tap attacks. A web page can't move the Windows mouse pointer, so eye control works inside this page only.</div>
     <div class="msg" id="eyTap"></div>
   </section>
@@ -855,6 +882,19 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div id="eyArena" class="eye-arena"><div class="small">Targets appear here.</div></div>
     <div class="tw" id="eyResults"></div>
   </div>
+  <section class="panel">
+    <h2>Calibration memory</h2>
+    <div class="msg">Each person's calibration is kept under their name, so they can pick it again and just do a quick touch-up. Every calibration is also logged with its accuracy, light and face distance. Calibrations from the older eye tracker can't be reused: calibrate once more.</div>
+    <div class="small" id="eyWho"></div>
+    <label>Person <select id="eyProf"></select></label>
+    <div class="row">
+      <button id="eyProfNew">New person…</button>
+      <button id="eyProfSave">Save now</button>
+      <button id="eyProfDel">Delete</button>
+      <button id="eyLogCsv">Download log (CSV)</button>
+    </div>
+    <div class="small" id="eyHist" style="margin-top:6px"></div>
+  </section>
 </section>
 </main>
 <div id="eyCursor" class="gaze-cursor" hidden></div>
@@ -1045,6 +1085,7 @@ let port=null, reader=null, readClosed=null, keepReading=false;
 const RAW={n:0,min:Infinity,max:-Infinity,text:''};
 function serialLine(ln){
   ln=ln.trim(); if(!ln) return;
+  if(ln.startsWith('#EMG ')){ wifiBoardSays(ln.slice(5)); return; } // setup and Wi-Fi status from the Wi-Fi sketch
   if(!/^[0-9]{1,4}( *, *[0-9]{1,4})*,?$/.test(ln)){ RAW.text=ln.slice(0,120); return; } // boot or log text is not signal
   for(const tok of ln.split(',')){ const v=parseInt(tok,10); if(v>=0&&v<=4095){ RAW.n++; RAW.min=Math.min(RAW.min,v); RAW.max=Math.max(RAW.max,v); processSample(v); } }
 }
@@ -1059,7 +1100,7 @@ async function connect(){
   if(!('serial' in navigator)){ srcMsg('Web Serial is not available. Use Chrome or Edge on desktop, opened from a file:// or https:// page.',true); return; }
   try{ port=await navigator.serial.requestPort(); await port.open({baudRate:+$('baud').value||921600,bufferSize:1<<16}); }
   catch(e){ srcMsg('Could not open port: '+e.message,true); port=null; return; }
-  stopDemo(); RAW.n=0; RAW.text=''; keepReading=true; setConn('ESP32 connected',true);
+  stopDemo(); wifiDisconnect(); RAW.n=0; RAW.text=''; keepReading=true; setConn('ESP32 connected',true);
   $('btnConnect').disabled=true; $('btnDisconnect').disabled=false;
   srcMsg('Port open. Waiting for readings…');
   const dec=new TextDecoderStream();
@@ -1089,11 +1130,95 @@ function setConn(t,on){ const p=$('connPill'); p.textContent=t; p.classList.togg
 function srcMsg(t,err){ const m=$('srcMsg'); m.textContent=t; m.classList.toggle('err',!!err);
   const h=$('hdrMsg'); h.textContent=err?t:''; h.hidden=!err; } // problems also show in the header, so they are visible on every tab
 
+/* ---------------- Wi-Fi (the ESP32 publishes to an MQTT broker, this page subscribes) ---------------- */
+// The board uses the same service on its encrypted MQTT port (BROKER_URI in esp32_emg_wifi.ino).
+const WF_BROKER=window.EMG_WIFI_BROKER||'wss://broker.emqx.io:8084/mqtt';
+const WF_KEY='emgPosture.wifiCode', WF_CODE_RE=/^[A-Za-z0-9_-]{8,40}$/;
+let wifiLink=null;
+const WF={seq:null,lost:0,got:0,last:0,timer:null,board:''};
+const wifiSay=(t,err)=>{ const m=$('wfMsg'); m.textContent=t; m.classList.toggle('err',!!err); };
+const wifiSetupSay=(t,err)=>{ const m=$('wfSetupMsg'); m.textContent=t; m.classList.toggle('err',!!err); };
+function wifiNewCode(){ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return 'EMG-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>abc[b%32]).join(''); }
+function wifiCode(){ const c=$('wfCode').value.trim(); if(!WF_CODE_RE.test(c)) return null; try{ localStorage.setItem(WF_KEY,c); }catch{} return c; }
+// One message: 0xE5, version 1, sample rate (2 bytes), message number (4 bytes), then 2 bytes per sample, little-endian.
+function wifiPacket(bytes){
+  if(!bytes||bytes.length<10||bytes.length>4008||(bytes.length-8)%2||bytes[0]!==0xE5||bytes[1]!==1) return null;
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength), samples=[];
+  for(let o=8;o<bytes.length;o+=2){ const x=v.getUint16(o,true); if(x>4095) return null; samples.push(x); }
+  return {fs:v.getUint16(2,true),seq:v.getUint32(4,true),samples};
+}
+function wifiMessage(bytes){
+  const m=wifiPacket(bytes); if(!m) return;
+  if(m.fs!==cfg.fs){ WF.last=0; WF.seq=null; setConn('Wi-Fi: wrong sample rate',false); wifiSay(`The board sends ${m.fs} samples per second. Set Sample rate to ${m.fs} in Signal processing, then Apply.`,true); return; }
+  if(WF.seq!==null){ const gap=(m.seq-WF.seq-1)>>>0; if(gap>0&&gap<600) WF.lost+=gap; }
+  WF.seq=m.seq; WF.got++;
+  if(!WF.last) setConn('ESP32 on Wi-Fi',true);
+  WF.last=performance.now();
+  for(const x of m.samples){ RAW.n++; RAW.min=Math.min(RAW.min,x); RAW.max=Math.max(RAW.max,x); processSample(x); }
+}
+function wifiStatusTick(){
+  if(!wifiLink) return;
+  if(WF.last&&performance.now()-WF.last<2000){ wifiSay(`Receiving over Wi-Fi. ${WF.lost?`${WF.lost} of ${WF.got+WF.lost} messages lost.`:'No messages lost.'}`); setConn('ESP32 on Wi-Fi',true); }
+  else if(WF.last){ wifiSay('The signal stopped. Check the board\u2019s power and Wi-Fi.',true); setConn('Wi-Fi: no signal',false); WF.last=0; WF.seq=null; }
+}
+async function wifiConnect(){
+  const code=wifiCode(); if(!code){ wifiSay('The device code needs 8 to 40 letters, numbers, - or _.',true); return; }
+  $('wfConnect').disabled=true; wifiSay('Connecting…');
+  try{ await loadMqtt(); }catch(e){ wifiSay(e.message,true); $('wfConnect').disabled=false; return; }
+  if(port) await disconnect();
+  stopDemo();
+  const topic=`emgposture/v1/device/${code}`;
+  const c=mqtt.connect(WF_BROKER,{clientId:`emgw_${randCode(8)}`,clean:true,connectTimeout:8000,reconnectPeriod:3000});
+  wifiLink=c; Object.assign(WF,{seq:null,lost:0,got:0,last:0,board:''});
+  $('wfDisconnect').disabled=false; $('wfCode').disabled=true; setConn('Wi-Fi: waiting for board',false);
+  c.on('connect',()=>{ c.subscribe([`${topic}/emg`,`${topic}/status`]); if(!WF.last) wifiSay('Waiting for the board. Check that it has power and has joined Wi-Fi.'); });
+  c.on('message',(t,payload)=>{ if(c!==wifiLink) return;
+    if(t.endsWith('/emg')) wifiMessage(payload);
+    else if(String(payload)==='offline'&&!WF.last) wifiSay('The broker says the board is offline. Check its power and Wi-Fi.',true); });
+  c.on('error',e=>wifiSay('Connection problem: '+e.message,true));
+  c.on('offline',()=>wifiSay('No connection to the server. Retrying…',true));
+  WF.timer=setInterval(wifiStatusTick,1000);
+}
+function wifiDisconnect(){
+  if(!wifiLink) return;
+  clearInterval(WF.timer); const c=wifiLink; wifiLink=null; c.end(true);
+  $('wfConnect').disabled=false; $('wfDisconnect').disabled=true; $('wfCode').disabled=false;
+  wifiSay('Wi-Fi disconnected.'); if(!port&&!demoTimer) setConn('Disconnected',false);
+}
+async function wifiToBoard(line){
+  if(!port||!port.writable){ wifiSetupSay('Plug in the USB cable and click Connect ESP32 first.',true); return false; }
+  const w=port.writable.getWriter();
+  try{ await w.write(new TextEncoder().encode(line+'\n')); return true; }
+  catch(e){ wifiSetupSay('Could not send to the board: '+e.message,true); return false; }
+  finally{ w.releaseLock(); }
+}
+async function wifiSetup(){
+  const ssid=$('wfSsid').value, pass=$('wfPass').value, code=wifiCode();
+  if(!ssid||/[\t\r\n]/.test(ssid+pass)){ wifiSetupSay('Type the network name exactly as it appears.',true); return; }
+  if(pass&&pass.length<8){ wifiSetupSay('Wi-Fi passwords have at least 8 characters (leave it empty only for an open network).',true); return; }
+  if(!code){ wifiSetupSay('The device code needs 8 to 40 letters, numbers, - or _.',true); return; }
+  WF.board='';
+  if(!await wifiToBoard(`EMGCFG\t${ssid}\t${pass}\t${code}`)) return;
+  $('wfPass').value='';
+  wifiSetupSay('Sent. Waiting for the board to answer…');
+  setTimeout(()=>{ if(!WF.board) wifiSetupSay('No answer. Is the Wi-Fi sketch (esp32_emg_wifi) on the board?',true); },5000);
+}
+function wifiBoardSays(text){
+  WF.board=text;
+  if(text.startsWith('error=')){ wifiSetupSay('The board refused the settings. Check the network name, password and device code.',true); return; }
+  if(text==='saved'){ wifiSetupSay('Saved on the board. Joining the network…'); return; }
+  const f=Object.fromEntries(text.split(' ').map(p=>p.split('=')));
+  if(f.wifi==='connected'&&f.mqtt==='connected') wifiSetupSay(`The board is on Wi-Fi and sending (code ${f.code}). Unplug USB, power it from a battery, then click Connect over Wi-Fi.`);
+  else if(f.wifi==='connected') wifiSetupSay('The board joined Wi-Fi. Connecting to the MQTT server…');
+  else if(f.wifi==='connecting') wifiSetupSay('The board is still joining the network. Check the name and password, and that it is 2.4 GHz.');
+  else if(f.wifi==='not-set-up') wifiSetupSay('The board has no network saved.');
+}
+
 /* ---------------- Demo signal ---------------- */
 let demoTimer=null, demoState='standing', demoT=0, demoFilt=[];
 function buildDemoFilters(){ demoFilt=[biquad('hp',60,cfg.fs,0.707),biquad('lp',Math.min(180,cfg.fs*0.4),cfg.fs,0.707)]; }
 function startDemo(){
-  if(port) return;
+  if(port||wifiLink) return;
   buildDemoFilters(); let last=performance.now();
   demoTimer=setInterval(()=>{
     const now=performance.now(), n=Math.min(cfg.fs, Math.round((now-last)/1000*cfg.fs)); last+=n/cfg.fs*1000;
@@ -1112,7 +1237,7 @@ function startDemo(){
   $('btnDemo').textContent='Stop demo signal'; $('demoCtl').hidden=false; setConn('Demo signal',true); setDemoState(demoState);
 }
 function stopDemo(){ if(!demoTimer) return; clearInterval(demoTimer); demoTimer=null;
-  $('btnDemo').textContent='Start demo signal'; $('demoCtl').hidden=true; if(!port) setConn('Disconnected',false); }
+  $('btnDemo').textContent='Start demo signal'; $('demoCtl').hidden=true; if(!port&&!wifiLink) setConn('Disconnected',false); }
 let demoStateT=0, demoTune=-1;
 function demoRaise(){ // simulated sustained calf raise: amplitude rises and the spectrum shifts ~45% lower over 60 s
   const f=Math.min(1,(demoT-demoStateT)/60);
@@ -1126,7 +1251,7 @@ function setDemoState(s){ if(s!==demoState){ demoStateT=demoT; if(demoState==='r
 
 /* ---------------- Recording ---------------- */
 function startRecording(label){
-  if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+  if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
   if(recording) stopRecording();
   recording={label,seg:++segCounter,start:performance.now()/1000,dur:Math.max(1,+$('recDur').value),skip:Math.max(0,+$('recSkip').value)};
   $('recStand').classList.toggle('active',label==='standing'); $('recLie').classList.toggle('active',label==='lying'); $('recWalk').classList.toggle('active',label==='walking'); $('recStop').disabled=false;
@@ -1364,7 +1489,7 @@ function saveLS(key,val){
   catch(e){ if(Date.now()-saveWarnT>8000){ saveWarnT=Date.now(); let b=$('saveWarn'); if(!b){ b=document.createElement('div'); b.id='saveWarn'; b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#b3261e;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font:600 13px system-ui;box-shadow:0 6px 20px #0005;max-width:90vw'; document.body.appendChild(b); }
       b.textContent='Could not save your training in this browser ('+(e&&e.name||'storage error')+'). Use "Back up all training" now so you do not lose it.'; b.hidden=false; setTimeout(()=>{ b.hidden=true; },12000); } return false; }
 }
-function persistModel(){ saveLS(LS_MODEL,model); showModelInfo(); }
+function persistModel(){ if(!model?.builtin) saveLS(LS_MODEL,model); showModelInfo(); }
 function persistData(){ saveLS(LS_DATA,{segCounter,dataset}); }
 function showModelInfo(){
   $('btnSaveModel').disabled=!model;
@@ -1391,7 +1516,7 @@ function useModel(m,quiet){
   const r=m.fftRule;
   if(r&&(!cands().some(c=>c.id===r.feat)||(r.order&&!r.order.every(c=>STATES.includes(c))))) m.fftRule=null;
   m.key=cfgKey(); model=m; pHist=[]; fHist=[]; showModelInfo();
-  if(!quiet){ $('predOn').checked=true; persistModel(); $('trainMsg').textContent='Model loaded — settings switched to match it. Live prediction is on.'; }
+  if(!quiet){ delete m.builtin; $('predOn').checked=true; persistModel(); $('trainMsg').textContent='Model loaded — settings switched to match it. Live prediction is on.'; }
 }
 function restoreFromStorage(){
   try{ const d=JSON.parse(localStorage.getItem(LS_DATA)||'null');
@@ -1478,7 +1603,7 @@ function makeTester(o){
   const T={test:null}, q=s=>$(o.p+s);
   T.start=()=>{
     const err=o.ready(); if(err){ alert(err); return; }
-    if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+    if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
     if(recording) stopRecording(); if(TAP.rec) tapStopRec();
     const dur=Math.max(5,+q('Dur').value||20), rounds=Math.max(1,+q('Rounds').value|0);
     const settle=Math.max(0,Math.min(dur-2,+q('Settle').value||0));
@@ -1669,21 +1794,21 @@ function burstBlock(e){
   }
 }
 function tapCalPower(){
-  if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+  if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
   FAST.calMax=0; FAST.calUntil=performance.now()+5000; $('kPowerCal').disabled=true; $('kPowerMsg').textContent='Tap as HARD as you can a few times (5 s)…';
   setTimeout(()=>{ $('kPowerCal').disabled=false;
     if(FAST.calMax>tapNeed()){ FAST.full=FAST.calMax; saveLS(LS_TAP_POWER,FAST.full); $('kPowerMsg').textContent='Saved. A tap as hard as that is now 100% power.'; }
     else $('kPowerMsg').textContent='No taps were picked up. Check the signal, or lower the "Power starts at" number.'; },5000);
 }
 function tapStartRec(label){
-  if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+  if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
   if(TAP.rec) tapStopRec(); if(recording) stopRecording();
   TAP.rec={label,seg:++TAP.seg,start:performance.now()/1000,dur:Math.max(1,+$('kRecDur').value),skip:Math.max(0,+$('kRecSkip').value)};
   $('kRecTap').classList.toggle('active',label==='tapping'); $('kRecStill').classList.toggle('active',label==='still'); $('kRecStop').disabled=false;
 }
 function tapStopRec(){ if(TAP.rec) tapPersistData(); TAP.rec=null; $('kRecTap').classList.remove('active'); $('kRecStill').classList.remove('active'); $('kRecStop').disabled=true; }
 function tapPersistData(){ saveLS(LS_TAP_DATA,{seg:TAP.seg,dataset:TAP.dataset}); }
-function tapPersistModel(){ saveLS(LS_TAP_MODEL,TAP.model); }
+function tapPersistModel(){ if(!TAP.model?.builtin) saveLS(LS_TAP_MODEL,TAP.model); }
 function tapTrain(){
   const msg=$('kTrainMsg'); msg.classList.remove('err');
   const items=TAP.dataset.filter(d=>d.key===cfgKey()), nT=items.filter(d=>d.label==='tapping').length, nS=items.length-nT;
@@ -1724,7 +1849,7 @@ function updateTapUI(){
   if(TAP.rec){ const el=performance.now()/1000-TAP.rec.start;
     $('kRecInfo').textContent= el<TAP.rec.skip?`Get ready… ${(TAP.rec.skip-el).toFixed(1)} s`:`Recording ${TAP.rec.label.toUpperCase()} (take ${TAP.rec.seg}) — ${(el-TAP.rec.skip).toFixed(1)} / ${TAP.rec.dur} s`;
   } else $('kRecInfo').textContent='Not recording';
-  const M=TAP.model, ok=M&&M.key===cfgKey()&&(port||demoTimer);
+  const M=TAP.model, ok=M&&M.key===cfgKey()&&(port||wifiLink||demoTimer);
   setDet('kFft','kFftBar',ok&&M.fftRule?avg(TAP.fHist):null,'TAPPING','STILL');
   setDet('kMl','kMlBar',ok?avg(TAP.pHist):null,'TAPPING','STILL');
   const r=M?.fftRule;
@@ -1893,18 +2018,18 @@ function flexOnWindow(F,t){
   while(FLEX.hist.length&&FLEX.hist[0].t<t-30) FLEX.hist.shift();
 }
 function flexStartRec(level,dur,skip){
-  if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return false; }
+  if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return false; }
   if(recording) stopRecording(); if(TAP.rec) tapStopRec();
   FLEX.rec={level,seg:++FLEX.seg,start:performance.now()/1000,dur,skip}; $('xRecStop').disabled=FLEX.cal!=null; $('xRec').classList.add('active');
   return true;
 }
 function flexStopRec(){ if(FLEX.rec) flexPersistData(); FLEX.rec=null; $('xRecStop').disabled=true; $('xRec').classList.remove('active'); }
 function flexPersistData(){ saveLS(LS_FLEX_DATA,{seg:FLEX.seg,dataset:FLEX.dataset}); }
-function flexPersistModel(){ saveLS(LS_FLEX_MODEL,FLEX.model); }
+function flexPersistModel(){ if(!FLEX.model?.builtin) saveLS(LS_FLEX_MODEL,FLEX.model); }
 const pctTxt=v=>Math.round(v*100)+'%';
 const FLEX_SAY={0:'Relax completely',0.25:'Flex at 25 percent',0.5:'Flex at half effort',0.75:'Flex at 75 percent',1:'Flex as hard as you can'};
 function flexCalStart(){
-  if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+  if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
   const dur=Math.max(3,+$('xDur').value||6), settle=Math.min(dur-1,Math.max(0,+$('xSettle').value||0)), rounds=Math.min(5,Math.max(1,+$('xRounds').value|0));
   const plan=[]; for(let r=0;r<rounds;r++) for(const l of FLEX_LEVELS) plan.push(l);
   FLEX.cal={plan,i:-1,dur,settle,lead:3,t0:performance.now()/1000,target:null,voice:$('xVoice').checked};
@@ -1982,7 +2107,7 @@ function flexRestore(){
 /* ---------- Flex live test: does the model really follow your effort? ---------- */
 const LS_FLEX_TEST='emgPosture.flexTestLast';
 function flexTestStart(){
-  if(!port&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+  if(!port&&!wifiLink&&!demoTimer){ alert('Connect the ESP32 or start the demo signal first.'); return; }
   if(!FLEX.model||FLEX.model.key!==cfgKey()){ alert('Train the flex model first (steps 1 and 2), with the same signal settings.'); return; }
   if(FLEX.cal) flexCalStop(false); if(recording) stopRecording(); if(TAP.rec) tapStopRec(); flexStopRec();
   const dur=Math.max(4,+$('xtDur').value||8), settle=Math.min(dur-1,Math.max(0,+$('xtSettle').value||0)), rounds=Math.min(4,Math.max(1,+$('xtRounds').value|0));
@@ -2058,14 +2183,14 @@ function flexTestExport(){ const X=FLEX.test; if(!X||!X.log.length) return;
   download(lines.join('\n'),'text/csv',`emg_flex_live_test_${stamp()}.csv`); }
 function flexTestRestore(){ try{ const d=JSON.parse(localStorage.getItem(LS_FLEX_TEST)||'null'); if(d&&d.res){ $('xtResults').innerHTML=d.res; $('xtLevels').innerHTML=d.lv||''; $('xtVerdict').textContent=d.verdict||''; $('xtWhen').textContent='· last run '+new Date(d.at).toLocaleString(); } }catch{} }
 $('xtStart').onclick=flexTestStart; $('xtStop').onclick=()=>flexTestStop(true); $('xtExport').onclick=flexTestExport;
-function flexReady(){ return !!(FLEX.model&&FLEX.model.key===cfgKey()&&(port||demoTimer)&&FLEX.level!=null); }
+function flexReady(){ return !!(FLEX.model&&FLEX.model.key===cfgKey()&&(port||wifiLink||demoTimer)&&FLEX.level!=null); }
 function updateFlexUI(){
   flexCalTick(); flexTestTick();
   const hopS=cfg.N/2/cfg.fs, c={}, segs={};
   for(const d of FLEX.dataset){ c[d.level]=(c[d.level]||0)+1; (segs[d.level]??=new Set()).add(d.seg); }
   $('xCounts').textContent=FLEX_LEVELS.map(l=>`${pctTxt(l)}: ${c[l]||0} windows · ${segs[l]?.size||0} takes · ~${((c[l]||0)*hopS).toFixed(0)} s`).join('\n');
   $('xCounts').style.whiteSpace='pre-line';
-  const C=FLEX.cal, now=performance.now()/1000, live=port||demoTimer, ok=flexReady();
+  const C=FLEX.cal, now=performance.now()/1000, live=port||wifiLink||demoTimer, ok=flexReady();
   if(FLEX.rec&&!C){ const el=now-FLEX.rec.start; $('xRecInfo').textContent=el<FLEX.rec.skip?`Get ready… ${(FLEX.rec.skip-el).toFixed(1)} s`:`Recording ${pctTxt(FLEX.rec.level)} (take ${FLEX.rec.seg}) — ${(el-FLEX.rec.skip).toFixed(1)} / ${FLEX.rec.dur} s`; }
   else if(!C) $('xRecInfo').textContent='Not recording';
   const tgt=$('xTarget');
@@ -2120,7 +2245,7 @@ function setPosture(id,bar,P){
   $(bar).style.width=(P[st]*100).toFixed(0)+'%'; $(bar).style.background=css(SCOL[st]);
 }
 function updateDetCards(){
-  const ok=model&&model.key===cfgKey(), live=port||demoTimer;
+  const ok=model&&model.key===cfgKey(), live=port||wifiLink||demoTimer;
   setPosture('mlState','mlBar',ok&&live?avgProbs(pHist):null); setPosture('fftState','fftBar',ok&&live&&model.fftRule?avgProbs(fHist):null);
   if(!model){ $('fftDesc').textContent=''; $('mlDesc').textContent='No model yet.'; return; }
   const r=model.fftRule, pc=v=>v==null?'n/a':(v*100).toFixed(1)+'%';
@@ -2175,7 +2300,7 @@ async function shJoin(){
   $('shLeave').disabled=false; for(const i of ['shRoom','shBroker','shNewRoom']) $(i).disabled=true;
 }
 function shSend(){
-  if(!SH.client?.connected||!(port||demoTimer)){ SH.out.length=0; return; }
+  if(!SH.client?.connected||!(port||wifiLink||demoTimer)){ SH.out.length=0; return; }
   if(!SH.out.length) return;
   const d=b64FromU16(SH.out); SH.out=[];
   SH.client.publish(`${SH.base}/sig/${SH.id}`,JSON.stringify({v:2,name:$('shName').value.trim().slice(0,30),fs:cfg.fs,mid:cfg.mid,seq:SH.seq++,d}),{qos:0});
@@ -2238,7 +2363,7 @@ function renderPeople(){
   const box=$('shPeople'), now=Date.now(), ts=now/1000;
   for(const [id,P] of SH.peers) if(now-P.last>60000){ SH.peers.delete(id); TRK.delete(id); }
   const ids=[SH.id,...(SH.client?[...SH.peers.keys()].sort((a,b)=>SH.peers.get(a).name.localeCompare(SH.peers.get(b).name)):[])];
-  const live=port||demoTimer, hasModel=model&&model.key===cfgKey(), els=[];
+  const live=port||wifiLink||demoTimer, hasModel=model&&model.key===cfgKey(), els=[];
   for(const id of ids){ // text only via textContent: names come from other people
     const me=id===SH.id, P=me?null:SH.peers.get(id), c=personCard(id), T=TRK.get(id); els.push(c.el);
     c.n.textContent=me?($('shName').value.trim()||'You'):(P.name||'(no name)'); c.tag.textContent=me?'YOU':'';
@@ -2325,7 +2450,7 @@ const FAT={running:false,id:null,name:'',t0:0,pts:[],res:null};
 function fatWindow(id,F){ if(FAT.running&&FAT.id===id) FAT.pts.push({t:Date.now()/1000-FAT.t0,mdf:F.mdf,rms:F.rms}); }
 function fatStart(){
   const sel=$('ftWho'), id=sel.value||SH.id, name=sel.selectedOptions[0]?.textContent||'You';
-  if(id===SH.id&&!(port||demoTimer)){ alert('Connect the ESP32 or start the demo signal first.'); return; }
+  if(id===SH.id&&!(port||wifiLink||demoTimer)){ alert('Connect the ESP32 or start the demo signal first.'); return; }
   Object.assign(FAT,{running:true,id,name,t0:Date.now()/1000,pts:[],res:null});
   $('ftStart').disabled=true; $('ftStop').disabled=false; $('ftExport').disabled=true;
   $('ftResult').textContent='Running. Hold the calf raise as long as you can, then press Stop.';
@@ -2408,6 +2533,12 @@ setInterval(()=>{ const p=$('fsPill'); p.textContent=`${sampleCount} samples/s`;
 
 /* ---------------- Wiring ---------------- */
 $('btnConnect').onclick=connect;
+$('wfCode').value=(()=>{ let c=''; try{ c=localStorage.getItem(WF_KEY)||''; }catch{} if(!WF_CODE_RE.test(c)){ c=wifiNewCode(); try{ localStorage.setItem(WF_KEY,c); }catch{} } return c; })();
+$('wfCode').onchange=wifiCode;
+$('wfConnect').onclick=wifiConnect;
+$('wfDisconnect').onclick=wifiDisconnect;
+$('wfSend').onclick=wifiSetup;
+$('wfForget').onclick=async()=>{ if(await wifiToBoard('EMGFORGET')) wifiSetupSay('Asked the board to forget its Wi-Fi settings.'); };
 // The installer (ESP Web Tools) is downloaded only when this section is opened, so the rest of the page still works offline.
 let fwLoading=false;
 $('fwBox').ontoggle=async()=>{
@@ -2481,7 +2612,7 @@ $('kSave').onclick=()=>{ if(TAP.model) download(JSON.stringify(TAP.model,null,2)
 $('kLoad').onclick=()=>$('kModelIn').click();
 $('kModelIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const m=JSON.parse(await f.text()); if(m.type!=='emg-tap-logreg'||!Array.isArray(m.w)||!m.cfg) throw new Error('Not a tap model file.');
-    m.key=keyOf(m.cfg); TAP.model=m; TAP.pHist=[]; TAP.fHist=[]; tapPersistModel(); tapShowInfo(); $('kTrainMsg').classList.remove('err'); $('kTrainMsg').textContent='Tap model loaded.'; }
+    delete m.builtin; m.key=keyOf(m.cfg); TAP.model=m; TAP.pHist=[]; TAP.fHist=[]; tapPersistModel(); tapShowInfo(); $('kTrainMsg').classList.remove('err'); $('kTrainMsg').textContent='Tap model loaded.'; }
   catch(err){ $('kTrainMsg').textContent='Could not load: '+err.message; $('kTrainMsg').classList.add('err'); } };
 
 $('xCal').onclick=flexCalStart;
@@ -2497,7 +2628,7 @@ $('xLoad').onclick=()=>$('xModelIn').click();
 $('xModelIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const m=JSON.parse(await f.text()); if(m.type!=='emg-flex-ridge'||!Array.isArray(m.w)||!m.cfg||!m.curve) throw new Error('Not a flex model file.');
     if(m.cal&&!Object.values(m.cal).every(c=>!c||(Array.isArray(c.x)&&Array.isArray(c.y)&&c.x.length===c.y.length&&c.x.length>1))) delete m.cal;
-    m.key=keyOf(m.cfg); FLEX.model=m; FLEX.level=null; flexPersistModel(); flexShowInfo(); flexFitTable(FLEX.dataset.filter(d=>d.key===cfgKey())); $('xTrainMsg').classList.remove('err'); $('xTrainMsg').textContent=m.cal?'Flex model loaded.':'Flex model loaded. It is from an older version without range calibration: if it does not reach 0 to 100%, calibrate and train again, or use “Fit my relaxed & max”.'; }
+    delete m.builtin; m.key=keyOf(m.cfg); FLEX.model=m; FLEX.level=null; flexPersistModel(); flexShowInfo(); flexFitTable(FLEX.dataset.filter(d=>d.key===cfgKey())); $('xTrainMsg').classList.remove('err'); $('xTrainMsg').textContent=m.cal?'Flex model loaded.':'Flex model loaded. It is from an older version without range calibration: if it does not reach 0 to 100%, calibrate and train again, or use “Fit my relaxed & max”.'; }
   catch(err){ $('xTrainMsg').textContent='Could not load: '+err.message; $('xTrainMsg').classList.add('err'); } };
 
 /* ---- settings that belong to the training (processing config, smoothing, calibration lengths...) are remembered too ---- */
@@ -2513,9 +2644,22 @@ loadSettings();   // the FFT-rule feature list is filled by applyConfig, so rest
 try{ if(!localStorage.getItem('emgPosture.flexRange3')){ if($('xLo').value==='23'&&$('xHi').value==='58'){ $('xLo').value=0; $('xHi').value=100; saveSettings(); } localStorage.setItem('emgPosture.flexRange3','1'); } }catch{}
 restoreFromStorage();
 shPrefs(); tapRestore(); flexRestore();
+loadBuiltIn();
+/* Models that ship with the website (default-models.js). Each is used only if this browser has none of its own. */
+function loadBuiltIn(){
+  const D=window.EMG_DEFAULT_MODELS; if(!D) return;
+  const copy=m=>m&&Object.assign(JSON.parse(JSON.stringify(m)),{builtin:true});
+  const note='Built-in model loaded: you can test without training. It learned from one person’s setup, so train your own if results look wrong.';
+  const own=model||TAP.model||FLEX.model; // never change the settings your own models were made with
+  if(!model&&D.posture){ try{ if(own&&keyOf(D.posture.cfg)!==cfgKey()) throw new Error('made with other settings'); useModel(copy(D.posture),true); $('predOn').checked=true; $('trainMsg').textContent=note; }catch(e){ console.warn('Built-in posture model not used:',e.message); } }
+  const first=D.tap||D.flex;
+  if(!own&&!model&&first?.cfg){ for(const k of ['fs','mid','lo','hi','notch','N']) $(k).value=first.cfg[k]; applyConfig(); }
+  if(!TAP.model&&D.tap?.cfg&&Array.isArray(D.tap.w)){ TAP.model=copy(D.tap); TAP.model.key=keyOf(TAP.model.cfg); tapShowInfo(); $('kTrainMsg').textContent=note; }
+  if(!FLEX.model&&D.flex?.cfg&&Array.isArray(D.flex.w)&&D.flex.curve){ FLEX.model=copy(D.flex); FLEX.model.key=keyOf(FLEX.model.cfg); flexShowInfo(); $('xTrainMsg').textContent=note; }
+}
 /* auto-save while a take is being recorded, and when the tab is hidden or closed, so no recording is lost */
 setInterval(()=>{ if(recording) persistData(); if(TAP.rec) tapPersistData(); if(FLEX.rec) flexPersistData(); },4000);
-const flushAll=()=>{ if(dataset.length) persistData(); if(model) saveLS(LS_MODEL,model); if(TAP.dataset.length) tapPersistData(); if(TAP.model) tapPersistModel(); if(FLEX.dataset.length) flexPersistData(); if(FLEX.model) flexPersistModel(); saveSettings(); };
+const flushAll=()=>{ if(dataset.length) persistData(); if(model&&!model.builtin) saveLS(LS_MODEL,model); if(TAP.dataset.length) tapPersistData(); if(TAP.model) tapPersistModel(); if(FLEX.dataset.length) flexPersistData(); if(FLEX.model) flexPersistModel(); saveSettings(); };
 addEventListener('beforeunload',flushAll); document.addEventListener('visibilitychange',()=>{ if(document.hidden) flushAll(); });
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch{}   // ask the browser not to evict this data
 $('btnBackup').onclick=()=>{ const o={_type:'emg-posture-backup',_at:new Date().toISOString()}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('emgPosture.')) o[k]=localStorage.getItem(k); }
@@ -2526,7 +2670,7 @@ try{ showTab(localStorage.getItem('emgPosture.tab')||'tabTrain'); }catch{ showTa
 // The header wraps to different heights, so the pinned graphs on Record & Train read its real height.
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
 window.EMG={loadMqtt,randCode,css,broker:()=>$('shBroker').value.trim(),name:()=>$('shName').value.trim(),
-  tapReady:()=>!!(TAP.model&&TAP.model.key===cfgKey()&&(port||demoTimer)),activeTab:()=>activeTab,
+  tapReady:()=>!!(TAP.model&&TAP.model.key===cfgKey()&&(port||wifiLink||demoTimer)),activeTab:()=>activeTab,
   flex:()=>({ready:flexReady(),level:flexReady()?FLEX.level:null,method:$('xMethod').value,trained:!!FLEX.model}),
   flexCal:{start:flexCalStart,stop:()=>flexCalStop(false),state:()=>FLEX.cal?{plan:FLEX.cal.plan,i:FLEX.cal.i,dur:FLEX.cal.dur,lead:FLEX.cal.lead,t0:FLEX.cal.t0}:null}};
 requestAnimationFrame(frame);

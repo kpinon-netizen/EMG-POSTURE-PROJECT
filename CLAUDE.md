@@ -212,3 +212,23 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
   - HUD redraws about 60 times a second (`HUD_MS`); shadows every frame when frames are quick, else every other one.
   - The owner's screen is 120 Hz. Measure shake as well as frame times; uncapped results vary a lot between runs, so
     alternate and repeat before drawing conclusions.
+
+## Wi-Fi signal path (added 2026-11-30)
+
+- `esp32_emg_wifi/esp32_emg_wifi.ino`: Wi-Fi + MQTT (built-in `mqtt_client.h`, no extra libraries) and the same USB
+  text output. `esp32_emg_stream/` stays as the proven USB-only sketch, and `firmware/` (the browser installer) is
+  still built from it. **Not yet run on a real board** (compiles on esp32 core 4.0.0, 87% of flash).
+- Wi-Fi name, password and device code are sent over USB (`EMGCFG	ssid	pass	code`) and kept on the board.
+  **Never put Wi-Fi credentials in the repo.** Board replies start with `#EMG `.
+- Topic `emgposture/v1/device/<code>/emg` (+ `/status`). Binary, little-endian: `0xE5, 1, fs u16, seq u32,
+  200 x u16`. Board: `mqtts://broker.emqx.io:8883`; page: `wss://broker.emqx.io:8084/mqtt` (`WF_BROKER`; tests set
+  `window.EMG_WIFI_BROKER`). If the layout changes, change `wifiPacket()` too.
+- Anywhere that needs a live signal must check `port||wifiLink||demoTimer`.
+
+## Built-in models (so visitors can test without training)
+
+- `default-models.js` sets `window.EMG_DEFAULT_MODELS` (`null` = none yet). Make it from the owner's **Back up all
+  training** file: `python tools/make_default_models.py <backup.json>`. Trained models only; never commit raw
+  recordings, and **never ship a model trained on the demo signal** as if it were real.
+- `loadBuiltIn()` uses each one only if the browser has no model of its own; `builtin` models are never saved to
+  localStorage.
