@@ -101,12 +101,11 @@ input.wide{width:170px}
 .flexmeter>#xFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3ecf8e,#f0c040 60%,#ff5d5d);transition:width .08s}
 .flexmeter>#xTarget{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#1d2a22;box-shadow:0 0 0 2px #fff;display:none}
 .flexticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
-.birds{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:560px;overflow-y:auto;padding:3px;overscroll-behavior:contain}
+.birds{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:176px;overflow-y:auto;padding:3px;overscroll-behavior:contain}
 .birds button{position:relative}
-.birds em{position:absolute;top:3px;left:5px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
-.birds button{padding:6px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;line-height:1.2;min-height:100px}
+.birds button{padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.1;min-height:52px}
 .birds button.sel,.courses button.sel{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px rgba(45,122,83,.22)}
-.birds img{width:100%;max-width:170px;height:auto;aspect-ratio:4/3}
+.birds img{width:100%;max-width:48px;height:auto;aspect-ratio:4/3}
 .birds .dot{width:30px;height:30px;border-radius:50%;margin:8px 0}
 .courses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .courses button{padding:4px;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
@@ -148,7 +147,8 @@ button.primary{box-shadow:0 6px 16px -6px rgba(45,122,83,.65);border:0}
 .msg:empty{display:none}
 .birds button,.courses button{border-radius:13px;transition:transform .16s,box-shadow .16s,border-color .16s,background .16s}
 .birds button:hover,.courses button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(45,122,83,.4)}
-.birds button{font-weight:600;font-size:13px}
+.birds button{font-weight:600;font-size:9px}
+#rPick{font-size:11px;line-height:1.35;max-height:76px;overflow-y:auto}
 .courses .sw{height:38px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.15) inset}
 .race-wrap{border-radius:20px;box-shadow:0 28px 60px -22px rgba(20,50,35,.55),0 0 0 1px rgba(30,60,40,.12)}
 #rFull{border-radius:10px;backdrop-filter:blur(6px);font-weight:600}
@@ -728,7 +728,7 @@ nav.tabs>button[aria-selected="true"]{background:var(--accent);color:#fff;border
     <label>Your name <input id="rName" class="wide" maxlength="16" placeholder="First name"></label>
     <label>Room code <input id="rRoom" class="wide" maxlength="40"></label>
     <div class="row"><button id="rNewRoom">New room code</button><button id="rCopy">Copy code</button><button id="rInvite" title="Friends who open the link join this room and map">Copy invite link</button></div>
-    <div class="small" style="margin:10px 0 6px">Choose your bird: 21 species from the EE 250 lectures (the corner tag is the lecture)</div>
+    <div class="small" style="margin:10px 0 6px">Choose your bird: 21 species</div>
     <div id="rRoster" class="birds"></div>
     <div class="msg" id="rPick"></div>
     <label>Mode <select id="rMode" style="width:170px"><option value="race">Race</option><option value="travel">Travel (explore freely)</option></select></label>
@@ -804,7 +804,7 @@ nav.tabs>button[aria-selected="true"]{background:var(--accent);color:#fff;border
       <b>Foot tap:</b> each tap speeds you up and the boost fades, so keep tapping to stay fast. Train the Foot tap model first (the demo has one).<br>
       <b style="color:var(--stand)">Flex your calf:</b> harder flex = faster. In a race it boosts; in travel it flaps (relax to glide).<br>
       C : change camera · H : hide the HUD · P : take a photo · G : fullscreen · O : menu · F : calibrate flex · V : re-center gaze<br>
-      <b>Your bird:</b> pick one of 21 species from the lectures. Tap B for a short sound, hold it for a longer one. The condor's sound is an imitation.<br>
+      <b>Your bird:</b> pick one of 21 species. Tap B for a short sound, hold it for a longer one. The condor's sound is an imitation.<br>
       <b>Song box:</b> when your bird calls, the right side shows its Fourier transform: the frequencies now on top, and over time (sonogram) below.<br>
       <b>View:</b> behind the bird, bird's-eye, wide or side.
     </div>
