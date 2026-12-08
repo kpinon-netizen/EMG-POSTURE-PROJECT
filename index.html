@@ -2689,7 +2689,7 @@ $('restoreIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value='';
 try{ showTab(localStorage.getItem('emgPosture.tab')||'tabTrain'); }catch{ showTab('tabTrain'); }
 // The header wraps to different heights, so the pinned graphs on Record & Train read its real height.
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
-window.addEventListener('load',()=>{ autoDemoReady=true; }); // no automatic fake signal: nothing streams until a real sensor connects or you press Start demo signal // after the games have set themselves up
+window.addEventListener('load',()=>{ autoDemoReady=true; startAutoDemo(); }); // after the games have set themselves up
 window.EMG={loadMqtt,randCode,css,broker:()=>$('shBroker').value.trim(),name:()=>$('shName').value.trim(),
   tapReady:()=>!!(TAP.model&&TAP.model.key===cfgKey()&&(port||wifiLink||demoTimer)),activeTab:()=>activeTab,
   flex:()=>({ready:flexReady(),level:flexReady()?FLEX.level:null,method:$('xMethod').value,trained:!!FLEX.model}),
