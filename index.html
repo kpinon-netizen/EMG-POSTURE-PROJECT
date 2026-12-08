@@ -101,12 +101,12 @@ input.wide{width:170px}
 .flexmeter>#xFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3ecf8e,#f0c040 60%,#ff5d5d);transition:width .08s}
 .flexmeter>#xTarget{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#1d2a22;box-shadow:0 0 0 2px #fff;display:none}
 .flexticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
-.birds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:372px;overflow-y:auto;padding:3px;overscroll-behavior:contain}
+.birds{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:560px;overflow-y:auto;padding:3px;overscroll-behavior:contain}
 .birds button{position:relative}
 .birds em{position:absolute;top:3px;left:5px;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
-.birds button{padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.2;min-height:62px}
+.birds button{padding:6px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;line-height:1.2;min-height:100px}
 .birds button.sel,.courses button.sel{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px rgba(45,122,83,.22)}
-.birds img{width:84px;height:63px}
+.birds img{width:100%;max-width:170px;height:auto;aspect-ratio:4/3}
 .birds .dot{width:30px;height:30px;border-radius:50%;margin:8px 0}
 .courses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .courses button{padding:4px;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
@@ -148,7 +148,7 @@ button.primary{box-shadow:0 6px 16px -6px rgba(45,122,83,.65);border:0}
 .msg:empty{display:none}
 .birds button,.courses button{border-radius:13px;transition:transform .16s,box-shadow .16s,border-color .16s,background .16s}
 .birds button:hover,.courses button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(45,122,83,.4)}
-.birds button{font-weight:600;font-size:11.5px}
+.birds button{font-weight:600;font-size:13px}
 .courses .sw{height:38px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.15) inset}
 .race-wrap{border-radius:20px;box-shadow:0 28px 60px -22px rgba(20,50,35,.55),0 0 0 1px rgba(30,60,40,.12)}
 #rFull{border-radius:10px;backdrop-filter:blur(6px);font-weight:600}
@@ -250,6 +250,9 @@ nav.tabs .group>div{display:flex;gap:2px;padding:0;background:none;border-radius
 nav.tabs .group button{font-size:13px;font-weight:500;padding:5px 10px;white-space:nowrap;border:0;border-radius:9px;background:transparent;color:var(--text);box-shadow:none}
 nav.tabs .group button:hover:not(:disabled):not([aria-selected="true"]){background:var(--gs);color:var(--g);transform:none;box-shadow:none}
 nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font-weight:600;box-shadow:none}
+nav.tabs{gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:0;background:none;border:0;border-radius:0}
+nav.tabs>button{white-space:nowrap;font-size:13.5px;font-weight:600;padding:7px 15px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--muted)}
+nav.tabs>button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media(max-width:700px){nav.tabs{flex-wrap:wrap;row-gap:8px}nav.tabs .group{border-left:0}nav.tabs .group>div{flex-wrap:wrap}}
 .walk-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 #walkPanel h2::before{background:var(--walk);box-shadow:0 0 0 4px rgba(122,79,181,.14)}
@@ -310,21 +313,12 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <button type="button" id="btnGuide" class="guide-btn" title="Download the PDF guide: wiring the ESP32, MyoWare or op-amp circuit, and getting started"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>Instructions PDF</span></button>
   </div>
   <nav class="tabs" aria-label="Sections">
-    <div class="group"><span>Stand · Lie · Walk</span><div>
-      <button data-tab="tabTrain" aria-selected="true">Train &amp; Test</button>
-      <button data-tab="tabShare" aria-selected="false">Share live</button>
-    </div></div>
-    <div class="group"><span>Foot tap</span><div>
-      <button data-tab="tabTap" aria-selected="false">Train &amp; Test</button>
-      <button data-tab="tabGame" aria-selected="false">Tap Brawl</button>
-      <button data-tab="tabRace" aria-selected="false">Sky Race</button>
-    </div></div>
-    <div class="group"><span>Flex intensity</span><div>
-      <button data-tab="tabFlex" aria-selected="false">Train &amp; Test</button>
-    </div></div>
-    <div class="group"><span>Eyes</span><div>
-      <button data-tab="tabEyes" aria-selected="false">Eye control</button>
-    </div></div>
+    <button data-tab="tabTrain" aria-selected="true">Standing / Walking</button>
+    <button data-tab="tabTap" aria-selected="false">Tapping</button>
+    <button data-tab="tabFlex" aria-selected="false">Flex intensity</button>
+    <button data-tab="tabEyes" aria-selected="false">Eye control</button>
+    <button data-tab="tabShare" aria-selected="false">Share your state live</button>
+    <button data-tab="tabRace" aria-selected="false">Sky Race</button>
   </nav>
   <span id="hdrMsg" role="status" hidden></span>
 </header>
@@ -342,7 +336,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <div class="row" id="demoCtl" hidden>
       <span class="small" style="align-self:center">Simulate:</span>
       <button class="stand" id="demoStand">Standing</button>
-      <button class="lie" id="demoLie">Lying / still</button>
+      <button class="lie" id="demoLie">Laying / still</button>
       <button class="walk" id="demoWalk">Walking</button>
       <button id="demoTap">Tapping</button>
       <button id="demoRaise">Calf raise (tiring)</button>
@@ -371,7 +365,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>Ignore first (s) <input id="recSkip" type="number" value="2"></label>
     <div class="row">
       <button class="stand" id="recStand">● Standing</button>
-      <button class="lie" id="recLie">● Lying</button>
+      <button class="lie" id="recLie">● Laying</button>
       <button class="walk" id="recWalk">● Walking</button>
       <button id="recStop" disabled>■ Stop</button>
     </div>
@@ -417,7 +411,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>Rounds <input id="tRounds" type="number" value="3" min="1"></label>
     <label>Seconds per posture <input id="tDur" type="number" value="20" min="5"></label>
     <label>Transition time (s) <input id="tSettle" type="number" value="4" min="0"></label>
-    <label>Start with <select id="tFirst"><option value="standing">Standing</option><option value="lying">Lying</option><option value="walking">Walking</option></select></label>
+    <label>Start with <select id="tFirst"><option value="standing">Standing</option><option value="lying">Laying</option><option value="walking">Walking</option></select></label>
     <label>Spoken cues <input id="tVoice" type="checkbox" checked></label>
     <div class="row">
       <button class="primary" id="tStart">Start test</button>
@@ -477,14 +471,14 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
       <div class="msg" id="mlDesc"></div>
     </div>
   </div>
-  <div class="panel"><h2>Test timeline <span style="text-transform:none;letter-spacing:0">· <span style="color:var(--stand)">standing</span> · <span style="color:var(--lie)">lying</span> · <span style="color:var(--walk)">walking</span> · grey = transition</span></h2><canvas id="cTest" style="height:220px"></canvas></div>
+  <div class="panel"><h2>Test timeline <span style="text-transform:none;letter-spacing:0">· <span style="color:var(--stand)">standing</span> · <span style="color:var(--lie)">laying</span> · <span style="color:var(--walk)">walking</span> · grey = transition</span></h2><canvas id="cTest" style="height:220px"></canvas></div>
   <div class="panel">
     <h2>Results</h2>
     <div class="tw" id="tResults"><span class="small">Run a test to compare the two methods.</span></div>
     <div class="verdict" id="tVerdict"></div>
   </div>
   <div class="panel"><h2>Power spectrum (FFT, Hann window)</h2><canvas id="cSpec" style="height:200px"></canvas></div>
-  <div class="panel"><h2>History · last 60 s <span style="color:#2f6fb0">— RMS (log)</span> <span style="color:var(--stand)">— standing</span> <span style="color:var(--lie)">— lying</span> <span style="color:var(--walk)">— walking</span></h2><canvas id="cHist" style="height:160px"></canvas></div>
+  <div class="panel"><h2>History · last 60 s <span style="color:#2f6fb0">— RMS (log)</span> <span style="color:var(--stand)">— standing</span> <span style="color:var(--lie)">— laying</span> <span style="color:var(--walk)">— walking</span></h2><canvas id="cHist" style="height:160px"></canvas></div>
 </section>
 </main>
 
@@ -500,7 +494,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
       <button class="primary" id="shJoin">Join room</button>
       <button id="shLeave" disabled>Leave</button>
     </div>
-    <div class="msg" id="shMsg">Everyone in the room streams their raw EMG signal. Your page runs each signal through your filters, FFT and trained posture model to decide who is standing, lying or walking. Nobody sets a status by hand.</div>
+    <div class="msg" id="shMsg">Everyone in the room streams their raw EMG signal. Your page runs each signal through your filters, FFT and trained posture model to decide who is standing, laying or walking. Nobody sets a status by hand.</div>
     <div class="msg">Your model learned from your body. It works best on other people when their electrodes and amplifier gain match yours. If their results look wrong, they can record a little data and train their own model.</div>
     <div class="msg">This uses a free public MQTT server. Anyone with the room code can receive the signals in it, so keep the random code and use just a first name.</div>
   </section>
@@ -511,7 +505,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
     <label>Alert if still down after (s) <input id="alConfirm" type="number" value="15" min="3"></label>
     <label>Inactivity reminder (min) <input id="alInactive" type="number" value="30" min="0.5" step="0.5"></label>
     <label>Spoken alerts <input id="alVoice" type="checkbox" checked></label>
-    <div class="msg">Alerts run on this computer for you and for everyone streaming in the room, using your model. Calf EMG looks the same when sitting, lying or fallen, so sitting down quickly can also set off a fall alert. Adding an accelerometer would make fall detection dependable. This is a student project, not a medical device.</div>
+    <div class="msg">Alerts run on this computer for you and for everyone streaming in the room, using your model. Calf EMG looks the same when sitting, laying or fallen, so sitting down quickly can also set off a fall alert. Adding an accelerometer would make fall detection dependable. This is a student project, not a medical device.</div>
   </section>
   <section class="panel">
     <h2>Muscle fatigue test</h2>
@@ -770,7 +764,7 @@ nav.tabs .group button[aria-selected="true"]{background:var(--g);color:#fff;font
       <div class="msg" id="rHandMsg" hidden></div>
       <label>Time of day <select id="rTod" style="width:150px"><option value="native">Map default</option><option value="noon">Noon</option><option value="morning">Morning</option><option value="golden">Golden hour</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="cycle">Live cycle</option></select></label>
       <label>Weather <select id="rWeather" style="width:150px"><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label>
-      <label>Bird size (city maps) <select id="rBirdSize" style="width:150px"><option value="0.35">Tiny</option><option value="0.55" selected>Small</option><option value="0.8">Medium</option><option value="1.2">Large</option></select></label>
+      <label>Bird size (city maps) <select id="rBirdSize" style="width:150px"><option value="0.35">Tiny</option><option value="0.55">Small</option><option value="0.8">Medium</option><option value="1.2" selected>Large</option></select></label>
     </div>
     <label>Foot tap speeds you up <input id="rTapBoost" type="checkbox" checked></label>
     <div class="row"><button id="rCalFlex">Calibrate flex in the game (F)</button></div>
@@ -1075,7 +1069,7 @@ function updateWalkUI(){
   $('wPace').textContent=!c?'–':c<90?'Slow':c<=120?'Normal':'Brisk';
   $('wTime').textContent=fmtDur(WALK.time); $('wBouts').textContent=String(WALK.bouts);
   $('walkPanel').classList.toggle('live',WALK.walking);
-  const t=!can?'To switch this on, record Standing, Lying and Walking (step 3), then train (step 4).'
+  const t=!can?'To switch this on, record Standing, Laying and Walking (step 3), then train (step 4).'
     :!$('predOn').checked?'Turn on Live prediction (step 4) to count steps.'
     :'Counted while the model sees you walking. The electrodes are on one leg, so each calf burst counts as two steps.';
   if($('wMsg').textContent!==t) $('wMsg').textContent=t;
@@ -1264,7 +1258,7 @@ function stopRecording(){ if(recording) persistData(); recording=null; $('recSta
 function updateCounts(){
   const hopS=cfg.N/2/cfg.fs, c={standing:0,lying:0,walking:0}, segs={standing:new Set(),lying:new Set(),walking:new Set()};
   for(const d of dataset){ if(!segs[d.label]) continue; c[d.label]++; segs[d.label].add(d.seg); }
-  $('countInfo').innerHTML=STATES.map(k=>`<span style="color:var(${SCOL[k]})">${k[0].toUpperCase()+k.slice(1)}: ${c[k]} windows · ${segs[k].size} takes · ~${(c[k]*hopS).toFixed(0)} s</span>`).join('<br>');
+  $('countInfo').innerHTML=STATES.map(k=>`<span style="color:var(${SCOL[k]})">${STATE_LABEL[k]}: ${c[k]} windows · ${segs[k].size} takes · ~${(c[k]*hopS).toFixed(0)} s</span>`).join('<br>');
   $('dataPill').textContent=`${dataset.length} windows`;
   if(recording){ const el=performance.now()/1000-recording.start;
     $('recInfo').textContent= el<recording.skip ? `Get into position… ${(recording.skip-el).toFixed(1)} s` : `Recording ${recording.label.toUpperCase()} (take ${recording.seg}) — ${(el-recording.skip).toFixed(1)} / ${recording.dur} s`;
@@ -1291,6 +1285,7 @@ function importCSV(text){
 
 /* ---------------- Posture states ---------------- */
 const STATES=['standing','lying','walking'];
+const STATE_LABEL={standing:'Standing',lying:'Laying',walking:'Walking'}; // shown to the user; the keys stay 'lying' so saved models keep working
 const SCOL={standing:'--stand',lying:'--lie',walking:'--walk'};
 // A step lasts about a second, longer than one window, so the model also sees how ln RMS varied over the last ~2 s.
 const ctxLen=()=>Math.max(8,Math.round(2*cfg.fs/(cfg.N/2)));
@@ -1439,11 +1434,11 @@ function train(){
   const count=k=>same.filter(d=>d.label===k).length;
   const classes=STATES.filter(k=>count(k)>=10);
   const short=STATES.filter(k=>count(k)>0&&count(k)<10);
-  if(!classes.includes('standing')||!classes.includes('lying')||short.length){ msg.textContent+='Need at least 10 windows each of standing and lying, plus 10 of walking if you record it.'; msg.classList.add('err'); return; }
+  if(!classes.includes('standing')||!classes.includes('lying')||short.length){ msg.textContent+='Need at least 10 windows each of standing and laying, plus 10 of walking if you record it.'; msg.classList.add('err'); return; }
   const used=same.filter(d=>classes.includes(d.label));
   // the 2 s context is used only if every window has it (recordings made before walking was added do not)
   const ctx=used.every(d=>Array.isArray(d.c));
-  if(classes.includes('walking')&&!ctx){ msg.textContent+='Some older recordings cannot be used with walking. Press Clear, then record standing, lying and walking again.'; msg.classList.add('err'); return; }
+  if(classes.includes('walking')&&!ctx){ msg.textContent+='Some older recordings cannot be used with walking. Press Clear, then record standing, laying and walking again.'; msg.classList.add('err'); return; }
   const items=used.map(d=>({seg:d.seg,label:d.label,base:d.f,f:ctx?[...d.f,...d.c]:d.f}));
   const asBase=a=>a.map(d=>({label:d.label,f:d.base}));
   // hold out the last 25% of every take (time-contiguous, so overlapping windows don't leak)
@@ -1456,11 +1451,11 @@ function train(){
   const score=(list,guess)=>list.filter(d=>guess(d)===d.label).length/Math.max(1,list.length);
   const fit=(list)=>Object.assign(fitSoftmax(list,classes),{ctx});
   const mlGuess=m=>d=>bestOf(postureML(m,d.base,ctx?d.f.slice(d.base.length):null));
-  let report=`States: ${classes.join(', ')}.\n`, heldOut=null, fftHeldOut=null;
+  let report=`States: ${classes.map(k=>STATE_LABEL[k].toLowerCase()).join(', ')}.\n`, heldOut=null, fftHeldOut=null;
   if(hasAll(tr)&&hasAll(te)){
     const m=fit(tr), g=mlGuess(m); heldOut=score(te,g);
     report+=`Held-out accuracy: ${(heldOut*100).toFixed(1)}%  (train ${(score(tr,g)*100).toFixed(1)}%, ${te.length} test windows)\n`;
-    report+=classes.map(k=>{ const a=te.filter(d=>d.label===k); return `actual ${k}: ${a.filter(d=>g(d)===k).length} of ${a.length} correct`; }).join('   ')+'\n';
+    report+=classes.map(k=>{ const a=te.filter(d=>d.label===k); return `actual ${STATE_LABEL[k].toLowerCase()}: ${a.filter(d=>g(d)===k).length} of ${a.length} correct`; }).join('   ')+'\n';
     const fr=fitPostureRule(asBase(tr),$('fftFeat').value,classes);
     if(fr){ fftHeldOut=score(te,d=>bestOf(postureFFT(fr,d.base).P)); report+=`FFT rule on the same held-out windows: ${(fftHeldOut*100).toFixed(1)}%  (${fr.name})\n`; }
   } else report+='Not enough data per take for a held-out test; trained on everything.\n';
@@ -1470,7 +1465,7 @@ function train(){
     features:names,heldOutAcc:heldOut,counts:Object.fromEntries(classes.map(k=>[k,count(k)])),takes:Object.keys(bySeg).length,
     fftRule:fitPostureRule(asBase(items),$('fftFeat').value,classes),fftHeldOutAcc:fftHeldOut});
   persistModel();
-  if(!classes.includes('walking')) report+='No walking data yet, so this model only knows standing and lying. Record walking and train again.\n';
+  if(!classes.includes('walking')) report+='No walking data yet, so this model only knows standing and laying. Record walking and train again.\n';
   report+='Final model trained on all data and auto-saved in this browser. Use “Save model” to keep a file copy.';
   msg.textContent+=report;
   // feature table: average per state, and how much the weights differ between states
@@ -1499,7 +1494,7 @@ function showModelInfo(){
   if(!model){ $('modelInfo').textContent='No model loaded'; return; }
   const c=model.cfg, acc=model.heldOutAcc==null?'n/a':(model.heldOutAcc*100).toFixed(1)+'%';
   $('modelInfo').textContent=`Model from ${new Date(model.trained).toLocaleString()} · held-out acc ${acc} · `+
-    `${classesOf(model).map(k=>`${k} ${model.counts?.[k]??(k==='standing'?model.nStanding:model.nLying)}`).join(', ')} windows · ${c.fs} Hz, ${c.lo}-${c.hi} Hz, N=${c.N}`;
+    `${classesOf(model).map(k=>`${STATE_LABEL[k].toLowerCase()} ${model.counts?.[k]??(k==='standing'?model.nStanding:model.nLying)}`).join(', ')} windows · ${c.fs} Hz, ${c.lo}-${c.hi} Hz, N=${c.N}`;
 }
 function saveModelFile(){
   if(!model) return;
@@ -2237,7 +2232,7 @@ function drawFlex(){
   line('target','#1d2a22',2); line('rms','#b4561f',1.5); line('fft','#7a4fb5',1.5); line('ml',css('--accent'),1.5);
 }
 
-function setDet(id,bar,p,posTxt='STANDING',negTxt='LYING'){
+function setDet(id,bar,p,posTxt='STANDING',negTxt='LAYING'){
   const el=$(id); if(p==null){ el.textContent='—'; el.style.color=css('--muted'); $(bar).style.width='0'; return; }
   const st=p>=0.5; el.textContent=st?posTxt:negTxt; el.style.color=st?css('--stand'):css('--lie');
   $(bar).style.width=(p*100).toFixed(0)+'%'; $(bar).style.background=st?css('--stand'):css('--lie');
@@ -2380,7 +2375,7 @@ function renderPeople(){
       :!me&&P.mismatch?`Their sample rate differs from your ${cfg.fs} Hz setting.`
       :`ML ${s?pm[s].toFixed(2):'–'} · FFT rule: ${sf?sf+' ('+pf[sf].toFixed(2)+')':'–'}`;
     c.al.hidden=!T?.alert; if(T?.alert) c.alT.textContent=T.alert.kind==='fall'?'⚠ Possible fall':'Inactive for a long time';
-    c.stl.textContent=T?.state&&!stale?`${T.state==='standing'?'Standing':T.state==='walking'?'Walking':'Down (lying or sitting)'} for ${fmtDur(ts-T.since)}`:'';
+    c.stl.textContent=T?.state&&!stale?`${T.state==='standing'?'Standing':T.state==='walking'?'Walking':'Down (laying or sitting)'} for ${fmtDur(ts-T.since)}`:'';
     c.tot.textContent=T?`Standing ${fmtDur(T.tot.standing)} · walking ${fmtDur(T.tot.walking)} · down ${fmtDur(T.tot.lying)} · ${T.changes} change${T.changes===1?'':'s'}`:'';
     const r=T&&T.mdfWin.length>=10?linreg(T.mdfWin.map(w=>w.t),T.mdfWin.map(w=>w.m)):null;
     c.mf.textContent=T?.mdfWin.length?`Median freq ${Math.round(T.mdfWin[T.mdfWin.length-1].m)} Hz`+(r?` · 60 s trend ${r.b>=0?'+':''}${r.b.toFixed(2)} Hz/s`:''):'';
@@ -2426,7 +2421,7 @@ function trackWindow(id,name,P,F){
     if(T.fallCand){ if(p>0.5) T.fallCand=null;
       else if(now-T.fallCand>=C.confirm&&!T.alert) raiseAlert(T,'fall',`Possible fall: ${name}. Went from upright to down in under ${C.win} s and still down after ${Math.round(now-T.fallCand)} s.`); }
   } else T.fallCand=null;
-  if(T.state==='lying'&&!T.inactiveDone&&!T.alert&&now-T.since>=C.inactive*60){ T.inactiveDone=true; raiseAlert(T,'inactive',`Inactivity: ${name}. Down (lying or sitting) for ${fmtDur(now-T.since)}.`); }
+  if(T.state==='lying'&&!T.inactiveDone&&!T.alert&&now-T.since>=C.inactive*60){ T.inactiveDone=true; raiseAlert(T,'inactive',`Inactivity: ${name}. Down (laying or sitting) for ${fmtDur(now-T.since)}.`); }
   T.mdfWin.push({t:now,m:F.mdf}); while(T.mdfWin.length&&T.mdfWin[0].t<now-60) T.mdfWin.shift();
 }
 function raiseAlert(T,kind,text){
@@ -2582,7 +2577,7 @@ navigator.serial?.addEventListener('disconnect',e=>{ if(e.target===port) disconn
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const two=(p,a,b)=>p==null?null:{[a]:p,[b]:1-p};
 const PT=makeTester({p:'t',canvas:'cTest',classes:()=>classesOf(model),colors:SCOL,
-  names:{standing:'Standing',lying:'Lying',walking:'Walking'},cue:{standing:'STAND',lying:'LIE DOWN',walking:'WALK'},say:{standing:'Stand up',lying:'Lie down',walking:'Start walking'},demo:{standing:'standing',lying:'lying',walking:'walking'},
+  names:{standing:'Standing',lying:'Laying',walking:'Walking'},cue:{standing:'STAND',lying:'LIE DOWN',walking:'WALK'},say:{standing:'Stand up',lying:'Lie down',walking:'Start walking'},demo:{standing:'standing',lying:'lying',walking:'walking'},
   ready:()=>!model||model.key!==cfgKey()?'Train or load a posture model first (Train & Test tab).':!model.fftRule?'This model has no FFT rule because it was saved by an older version of the page. Train it once more.':null,
   pm:()=>avgProbs(pHist),pf:()=>avgProbs(fHist),rule:()=>model.fftRule,ruleName:()=>ruleText(model.fftRule),nFeat:()=>(model.W?model.W[0]:model.w).length});
 const KT=makeTester({p:'k',canvas:'cTapTest',classes:()=>['tapping','still'],colors:{tapping:'--stand',still:'--lie'},
@@ -2694,7 +2689,7 @@ $('restoreIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value='';
 try{ showTab(localStorage.getItem('emgPosture.tab')||'tabTrain'); }catch{ showTab('tabTrain'); }
 // The header wraps to different heights, so the pinned graphs on Record & Train read its real height.
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
-window.addEventListener('load',()=>{ autoDemoReady=true; startAutoDemo(); }); // after the games have set themselves up
+window.addEventListener('load',()=>{ autoDemoReady=true; }); // no automatic fake signal: nothing streams until a real sensor connects or you press Start demo signal // after the games have set themselves up
 window.EMG={loadMqtt,randCode,css,broker:()=>$('shBroker').value.trim(),name:()=>$('shName').value.trim(),
   tapReady:()=>!!(TAP.model&&TAP.model.key===cfgKey()&&(port||wifiLink||demoTimer)),activeTab:()=>activeTab,
   flex:()=>({ready:flexReady(),level:flexReady()?FLEX.level:null,method:$('xMethod').value,trained:!!FLEX.model}),

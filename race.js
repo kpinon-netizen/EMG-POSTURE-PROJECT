@@ -137,7 +137,7 @@ const GS=2.4;         // bird model scale
 // wingspans in metres (approximate)
 const REAL_SPAN={redtail:1.22,housefinch:0.23,mockingbird:0.35,phoebe:0.27,crow:0.95,raven:1.2,greategret:1.35,snowyegret:1.0,scrubjay:0.39,condor:2.8,
   yellowrumped:0.22,vermilion:0.25,songsparrow:0.21,yellowthroat:0.17,wren:0.15,treeswallow:0.33,waxwing:0.3,barnswallow:0.32,cliffswallow:0.3,roughwinged:0.3,violetgreen:0.27};
-function cityBirdScale(r){ const L=BD[r.c].look; return Math.max(0.55,Math.min(1.4,REAL_SPAN[r.c]||1)*citySize()/0.55*2.2)/L.span; } // very big birds are capped so they don't fill the street
+function cityBirdScale(r){ const L=BD[r.c].look; return Math.max(0.55,Math.min(1.8,REAL_SPAN[r.c]||1)*citySize()/0.55*3.4)/L.span; } // very big birds are capped so they don't fill the street
 function citySize(){ return clamp(+($('rBirdSize')?.value)||0.55,0.3,1.3); }
 const CITY_BIRD=0.55; // on the real-map cities the bird is smaller, so people, doors and benches look the right size next to it
 const HIT_R=1.8;      // bird collision radius
@@ -184,12 +184,13 @@ function prefs(save){
     kb:$('rKeyBoost').checked,as:$('rAssist').checked,inv:$('rInvert').checked,q:$('rQuality').value,
     md:mode,ct:ctrl,es:$('rEyeSens').value,snd:$('rSound').checked,tp:$('rTapPhoto').checked,tb:$('rTapBoost').checked})); }catch{} return; }
   let p={}; try{ p=JSON.parse(localStorage.getItem(k)||'{}'); }catch{}
-  me.id=typeof p.id==='string'&&/^[A-Z0-9]{6,12}$/.test(p.id)?p.id:EMG().randCode(10); me.c=BD[p.c]?p.c:'mockingbird'; me.course=CO[p.k]?p.k:'coast';
+  if(!localStorage.getItem('emgPosture.defaults3')){ try{ p.md='travel'; p.k='usc'; localStorage.setItem('emgPosture.birdView','0'); localStorage.setItem('emgPosture.birdSize','1.2'); localStorage.setItem('emgPosture.defaults3','1'); }catch{} } // one-time: free flight over USC, behind the bird, large bird
+  me.id=typeof p.id==='string'&&/^[A-Z0-9]{6,12}$/.test(p.id)?p.id:EMG().randCode(10); me.c=BD[p.c]?p.c:'mockingbird'; me.course=CO[p.k]?p.k:'usc';
   $('rName').value=p.name||EMG().name()||''; $('rRoom').value=p.room||('RACE-'+EMG().randCode(6));
   if(p.laps) $('rLaps').value=p.laps; if(p.bots) $('rBots').value=p.bots;
   if(p.kb!=null) $('rKeyBoost').checked=!!p.kb; if(p.as!=null) $('rAssist').checked=!!p.as; if(p.inv!=null) $('rInvert').checked=!!p.inv;
   if(QUAL[p.q]) $('rQuality').value=p.q;
-  if(p.md==='travel'||p.md==='race') mode=p.md; if(['all','kb','eyes'].includes(p.ct)) ctrl=p.ct;
+  mode='travel'; if(p.md==='travel'||p.md==='race') mode=p.md; if(['all','kb','eyes'].includes(p.ct)) ctrl=p.ct;
   $('rMode').value=mode; $('rControl').value=ctrl; if(p.es) $('rEyeSens').value=p.es;
   if(p.snd!=null) $('rSound').checked=!!p.snd; if(p.tp!=null) $('rTapPhoto').checked=!!p.tp; if(p.tb!=null) $('rTapBoost').checked=!!p.tb;
   prefs(true);
@@ -2221,15 +2222,14 @@ function buildRoster(){
     const b=document.createElement('button'); b.type='button'; b.dataset.id=B.id; b.title=`${B.name} (${B.sci})`;
     const pv=document.createElement('div'); pv.className='dot pv'; pv.style.background=B.look.body;
     const sp=document.createElement('span'); sp.textContent=B.name;
-    const tag=document.createElement('em'); tag.textContent=B.lec; tag.title='Shown in lecture '+B.lec.replace(/L/g,'');
-    b.append(tag,pv,sp); b.onclick=()=>pickBird(B.id); box.append(b);
+    b.append(pv,sp); b.onclick=()=>pickBird(B.id); box.append(b);
   }
   markBird();
 }
 function markBird(){
   for(const b of $('rRoster').children) b.classList.toggle('sel',b.dataset.id===me.c);
   const B=BD[me.c], bar=v=>'●'.repeat(clamp(Math.round((v-0.7)*10),1,7))+'○'.repeat(7-clamp(Math.round((v-0.7)*10),1,7));
-  $('rPick').textContent=`${B.name} (${B.sci}) · lecture ${B.lec.replace(/L/g,'')}\n${B.fact}\nSpeed ${bar(B.spd)}  Boost ${bar(B.boost)}\nHandling ${bar(B.hnd)}  Accel ${bar(B.acc)}\n${B.tough?'  · shrugs off crashes':''}${B.quick?'  · recovers fast':''}`;
+  $('rPick').textContent=`${B.name} (${B.sci})\n${B.fact}\nSpeed ${bar(B.spd)}  Boost ${bar(B.boost)}\nHandling ${bar(B.hnd)}  Accel ${bar(B.acc)}\n${B.tough?'  · shrugs off crashes':''}${B.quick?'  · recovers fast':''}`;
 }
 function pickBird(id){
   if(phase==='countdown'||phase==='race'){ msg('You can change birds after the race.',true); return; }

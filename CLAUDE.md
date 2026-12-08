@@ -1,8 +1,8 @@
 # EMG Posture Classifier
 
-Detects whether the user is **standing** or **lying down** from surface EMG on the calf
+Detects whether the user is **standing** or **laying down** from surface EMG on the calf
 (gastrocnemius/soleus). The calf stays tonically active while standing for balance and is
-nearly silent when lying down. Classification uses time-domain + FFT features and a
+nearly silent when laying down. Classification uses time-domain + FFT features and a
 logistic regression model trained in the browser.
 
 ## Files
@@ -11,7 +11,7 @@ logistic regression model trained in the browser.
 |---|---|
 | `game.js` | Tap Brawl, the multiplayer platform fighter loaded by `index.html`. |
 | `eyes.js` | Eye control tab: webcam gaze tracking with clicks by foot tap. |
-| `race.js` | Sky Race, the multiplayer 3D bird racer (Three.js). Boost = flex intensity. |
+| `race.js` | Sky Race, the multiplayer 3D bird racer (Three.js). Boost = flex intensity and foot taps. |
 | `usc-data.js` | Real USC University Park Campus geometry from OpenStreetMap (© OpenStreetMap contributors, ODbL): buildings with heights, roads/paths, lawns/pitches, stadiums, trees, lamps, benches, fountains, POIs. Origin 34.0205N 118.2855W. Loaded before `race.js`. |
 | `la-data.js` | Same format for downtown Los Angeles (about 2,300 buildings up to 335 m, 7,800 road/path ways). Origin 34.0505N 118.2475W. |
 | `index.html` | Main web app (no build, no dependencies). Reads the ESP32 over Web Serial, filters, computes FFT features, records labeled data, trains, predicts live, saves/loads models. Open in Chrome or Edge. |
@@ -57,7 +57,7 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
   - "Save model" downloads JSON: `{type:'emg-posture-logreg', version, trained, cfg, features, mu, sd, w, b, heldOutAcc, ...}`. Loading a model restores its `cfg` so features are computed identically.
   - CSV export/import for raw feature data (first line `# fs=..;lo=..;...`).
 - Features are tied to settings via `cfgKey()`. Data/models from different settings are ignored or flagged.
-- Demo mode generates synthetic standing/lying EMG for testing without hardware.
+- Demo mode generates synthetic standing/laying EMG for testing without hardware.
 
 ### Tabs
 1. **Record & Train**: everything above.
@@ -78,7 +78,7 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
    - **Alerts** are computed locally for everyone. They show as a sticky banner on every tab, with beeps, optional speech and a flashing page title.
      - Possible fall: P(standing) drops from >0.8 to <0.2 within `alFallWin` s, then stays down for `alConfirm` s.
      - Inactivity: down for longer than `alInactive` minutes.
-     - Standing up clears a fall alert. Calf EMG can't tell sitting from lying, so a fast sit-down can also trigger a fall alert.
+     - Standing up clears a fall alert. Calf EMG can't tell sitting from laying, so a fast sit-down can also trigger a fall alert.
    - **Fatigue test** (`FAT`): records (t, median freq, RMS) for a chosen person, you or a peer. Windows below 30% of the median RMS are dropped as rest. A linear fit gives the slope in Hz/s, % per minute and R². Exports CSV.
      - The demo state `raise` simulates a tiring calf: the band shifts about 45% lower over 60 s.
 4. **Foot tap**: separate dataset/model (`TAP`, localStorage `emgPosture.tapDataset` / `emgPosture.tapModel`, file type `emg-tap-logreg`). Classes `tapping` / `still` while seated (heel taps use the calf).
@@ -98,7 +98,7 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
    - **ML** = standardized ridge regression (`fitRidge`, λ = 0.03·n, solved with `solveLin`). **RMS curve** (no ML) = median linear RMS per level, forced monotonic, interpolated (`fitCurve`/`predictCurve`). Held-out = last 25% of each take; reports MAE and R².
    - Guided calibration (`flexCalStart`/`flexCalTick`): 3 s lead-in, then each level for `xDur` s per round, first `xSettle` s not recorded, then trains automatically. In demo mode the `flex` demo state follows the cue; the `demoFlex` slider sets the simulated level.
    - Live output `FLEX.level`: chosen method → dead zone → EMA (`xTau`). Exposed as `window.EMG.flex()` → `{ready, level, method, trained}`.
-7. **Sky Race** (`race.js`): 3D bird racing. Keyboard steers (arrows/WASD, R = back on course); boost = `EMG.flex().level` (Space = keyboard boost if enabled).
+7. **Sky Race** (`race.js`): 3D bird racing. Keyboard steers (arrows/WASD, R = back on course); boost = `EMG.flex().level` plus foot taps (`tapBoost`; Space = keyboard boost if enabled).
    - Three.js **0.160.0** ES module, dynamically imported from jsDelivr the first time the tab opens (needs internet, like eye control). Nothing else external besides MQTT.
    - 4 **real bird species shown in class** (see "Class birds and flight" below) in `BIRDS` (stats spd/acc/hnd/boost/stam, `tough`, `quick`; `look` drives the procedural model in `buildBird`). Keep them real birds; no characters from existing games.
    - 3 original courses in `COURSES` (Coastal Cliffs, Red Rock Canyon, Aurora Fjord): Catmull-Rom loop of `pts`, procedural terrain carved below the course (`carve`), sky/water shaders, trees, clouds.
