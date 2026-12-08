@@ -1003,13 +1003,14 @@ function extract(x){
   return {vec,rms,mnf,mdf,psd};
 }
 
+let lastCtx=null;
 function onWindow(){
   const F=extract(latestWindow()); lastF=F;
-  const t=performance.now()/1000, ctx=ctxPush(postureCtx,F.vec[0]);
+  const t=performance.now()/1000, ctx=ctxPush(postureCtx,F.vec[0]); lastCtx=ctx;
 
   if(recording){
     const el=t-recording.start;
-    if(el>=recording.skip) dataset.push({seg:recording.seg,label:recording.label,f:F.vec,...(ctx?{c:ctx}:{}),key:cfgKey()});
+    if(el>=recording.skip){ dataset.push({seg:recording.seg,label:recording.label,f:F.vec,...(ctx?{c:ctx}:{}),key:cfgKey()}); if(ctx) window.emgShare?.('posture',recording.label,[...F.vec,...ctx]); }
     if(el>=recording.skip+recording.dur) stopRecording();
   }
   let p=null;
@@ -1629,7 +1630,8 @@ function makeTester(o){
       :`${Math.ceil(left)} s left · step ${t.idx} of ${t.plan.length-1}`+(el<t.settle?' · transition, not scored':'');
   },200);
   T.onWindow=time=>{ const t=T.test; if(!t||!t.running) return; const seg=t.plan[t.idx], ts=time-t.segStart;
-    t.log.push({t:time-t.t0,seg:t.idx,truth:seg.label,ts,settle:seg.label===null||ts<t.settle,pML:o.pm(),pFFT:o.pf()}); };
+    t.log.push({t:time-t.t0,seg:t.idx,truth:seg.label,ts,settle:seg.label===null||ts<t.settle,pML:o.pm(),pFFT:o.pf()});
+    if(seg.label&&ts>=t.settle) o.collect?.(seg.label); }; // guided test windows are labelled by the cue
   function finish(stopped){
     const t=T.test; t.running=false; q('Start').disabled=false; q('Stop').disabled=true; q('Export').disabled=!t.log.length;
     q('Cue').textContent=stopped?'Stopped':'Done'; q('Cue').style.color=css('--text'); q('CueSub').textContent=stopped?'Partial results below':'Results below';
@@ -1732,7 +1734,7 @@ function tapOnWindow(F,t){
   const m=avg(TAP.ctx), sd=Math.sqrt(avg(TAP.ctx.map(v=>(v-m)**2))), mn=Math.min(...TAP.ctx), mx=Math.max(...TAP.ctx);
   const v=[...F.vec,sd,mx-mn,m];
   if(TAP.rec){ const el=t-TAP.rec.start;
-    if(el>=TAP.rec.skip) TAP.dataset.push({seg:TAP.rec.seg,label:TAP.rec.label,f:v,key:cfgKey()});
+    if(el>=TAP.rec.skip){ TAP.dataset.push({seg:TAP.rec.seg,label:TAP.rec.label,f:v,key:cfgKey()}); window.emgShare?.('tap',TAP.rec.label,v); }
     if(el>=TAP.rec.skip+TAP.rec.dur) tapStopRec(); }
   const M=TAP.model;
   if(M&&M.key===cfgKey()){
@@ -1740,6 +1742,7 @@ function tapOnWindow(F,t){
     TAP.pHist.push(predict(M,v)); while(TAP.pHist.length>k) TAP.pHist.shift();
     if(M.fftRule){ const s=fftScore(M.fftRule,v); TAP.lastX=s.x; TAP.fHist.push(s.p); while(TAP.fHist.length>k) TAP.fHist.shift(); }
     const p=$('kMethod').value==='fft'&&M.fftRule?avg(TAP.fHist):avg(TAP.pHist);
+    TAP.lastV=v;
     TAP.state=p>=0.5; // individual taps are counted by envBlock() while this says "tapping"
     KT.onWindow(t);
   } else TAP.state=false;
@@ -2576,11 +2579,11 @@ navigator.serial?.addEventListener('disconnect',e=>{ if(e.target===port) disconn
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const two=(p,a,b)=>p==null?null:{[a]:p,[b]:1-p};
-const PT=makeTester({p:'t',canvas:'cTest',classes:()=>classesOf(model),colors:SCOL,
+const PT=makeTester({collect:l=>{ if(lastCtx) window.emgShare?.('posture',l,[...lastF.vec,...lastCtx]); },p:'t',canvas:'cTest',classes:()=>classesOf(model),colors:SCOL,
   names:{standing:'Standing',lying:'Laying',walking:'Walking'},cue:{standing:'STAND',lying:'LIE DOWN',walking:'WALK'},say:{standing:'Stand up',lying:'Lie down',walking:'Start walking'},demo:{standing:'standing',lying:'lying',walking:'walking'},
   ready:()=>!model||model.key!==cfgKey()?'Train or load a posture model first (Train & Test tab).':!model.fftRule?'This model has no FFT rule because it was saved by an older version of the page. Train it once more.':null,
   pm:()=>avgProbs(pHist),pf:()=>avgProbs(fHist),rule:()=>model.fftRule,ruleName:()=>ruleText(model.fftRule),nFeat:()=>(model.W?model.W[0]:model.w).length});
-const KT=makeTester({p:'k',canvas:'cTapTest',classes:()=>['tapping','still'],colors:{tapping:'--stand',still:'--lie'},
+const KT=makeTester({collect:l=>window.emgShare?.('tap',l,TAP.lastV),p:'k',canvas:'cTapTest',classes:()=>['tapping','still'],colors:{tapping:'--stand',still:'--lie'},
   names:{tapping:'Tapping',still:'Still'},cue:{tapping:'TAP',still:'STILL'},say:{tapping:'Start tapping',still:'Stop and keep still'},demo:{tapping:'tapping',still:'lying'},
   ready:()=>!TAP.model||TAP.model.key!==cfgKey()?'Train a tap model first (section 2 on this tab).':null,
   pm:()=>two(avg(TAP.pHist),'tapping','still'),pf:()=>TAP.model?.fftRule?two(avg(TAP.fHist),'tapping','still'):null,rule:()=>TAP.model.fftRule||{name:'n/a',dir:1,thr:0},
@@ -2706,6 +2709,8 @@ requestAnimationFrame(frame);
     document.head.append(s); });
 })();
 </script>
+<script src="shared.js"></script>
+<script>window.emgShare=SHARE.add;</script>
 <script src="brawl3d.js"></script>
 <script src="game.js"></script>
 <script src="eyes.js"></script>

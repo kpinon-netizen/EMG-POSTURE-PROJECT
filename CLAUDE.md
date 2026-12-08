@@ -239,3 +239,13 @@ Single 3.3 V supply from ESP32 3V3 through a 10 Ω + 10 µF + 100 nF filter. Bat
   signal per tab (quiet on games and eyes). Replace with real models when the owner exports a backup (no `--demo`).
 
 - Sky Race sits in the **Foot tap** menu group (owner's request). Each `emgtap` adds to `tapDrive` (`tapBoost`), which drains in about 3 s and feeds `myFlex`; off in keyboard-only mode, with `rTapBoost` unchecked, or when taps take photos. Flex still works too.
+
+## Shared model (`shared.js`, added 2026-12-07, owner's request)
+
+- Recordings and guided tests from a **real sensor** (posture and tap; not flex, never the demo signal) upload
+  automatically after the visitor says yes once. Unchecking "Share my readings" deletes their upload.
+- One retained message per browser and kind: `emgposture-shared/v1/<id>/{posture,tap}` on **broker.hivemq.com**
+  (broker.emqx.io did not keep retained messages). Window features only: no name, no raw signal.
+- Visitors without their own model get one trained from the pool (needs 50 windows per required state).
+- Limits: public, anyone can read, write or erase it, and the broker may drop it. For durable, protected storage move
+  to a real database. Tests must set `window.EMG_SHARE_ROOT` so they never touch the live topic.
